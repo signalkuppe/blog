@@ -310,15 +310,17 @@
     width: 2rem;
     height: 2rem;
     line-height: 1;
-    font-family: var(--base-font);
-    font-size: 1.5rem;
-    font-weight: 700;
-    text-indent: 0;
     /* inherit the dialog's color, like the close button's X */
     color: inherit;
     background-color: var(--color-bg);
     border: 1px solid currentColor;
     border-radius: 0;
+  }
+
+  :root:root .leaflet-container .leaflet-bar a svg {
+    /* the raw SVGs carry width/height="24" attributes, so both are needed */
+    width: 1rem;
+    height: 1rem;
   }
 
   :root:root .leaflet-container .leaflet-bar a:hover,

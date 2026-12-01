@@ -168,6 +168,8 @@ const gpxUrl = `/gpx/${track.src}`;
 </style>
 
 <script>
+  import plusIcon from "../assets/icons/Plus.svg?raw";
+  import minusIcon from "../assets/icons/Minus.svg?raw";
   import { resolveColorVar } from "../lib/dom.js";
 
   function setupMapDialog() {
@@ -217,7 +219,14 @@ const gpxUrl = `/gpx/${track.src}`;
           attributionControl: false,
           zoomControl: false,
         });
-        L.control.zoom({ position: "topleft" }).addTo(map);
+        // same lucide icons as the dialog's close button, not Leaflet's +/− text
+        L.control
+          .zoom({
+            position: "topleft",
+            zoomInText: plusIcon,
+            zoomOutText: minusIcon,
+          })
+          .addTo(map);
         // re-measure once layout settles: a map sized before the dialog
         // finishes laying out requests tiles for a smaller region
         requestAnimationFrame(() => map?.invalidateSize());
