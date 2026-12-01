@@ -168,7 +168,7 @@ const markers = await Promise.all(
   @media (orientation: portrait) {
     :global(.posts-map-popup) {
       display: grid;
-      grid-template-columns: 5.5rem 1fr;
+      grid-template-columns: 4rem 1fr;
       grid-template-rows: auto 1fr;
       column-gap: 0.75rem;
       row-gap: 0.25rem;
@@ -183,6 +183,11 @@ const markers = await Promise.all(
 
     :global(.posts-map-popup span) {
       min-width: 0;
+    }
+
+    /* the text column runs under the popup's close button */
+    :global(.posts-map-popup time) {
+      padding-right: 1.5rem;
     }
   }
 
