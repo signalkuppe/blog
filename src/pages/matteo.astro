@@ -4,6 +4,7 @@ import { siteSlogan, defaultOgImage, newsletterUrl } from "../constants";
 import { headPageTitle } from "../lib/utils";
 import Layout from "../layouts/Layout.astro";
 import MatteoPortrait from "../assets/images/matteo-leoni-landscape.jpg";
+import WeatherMapsLogo from "../assets/images/weathermaps-logo.svg";
 ---
 
 <Layout
@@ -68,6 +69,21 @@ import MatteoPortrait from "../assets/images/matteo-leoni-landscape.jpg";
         > potete spluciare il sorgente di questo sito, realizzato con Astro. Solo
         html, css e javascript, per un blog rimane la scelta migliore 😉
       </p>
+      <a
+        class="project-link"
+        href="https://signalkuppe.github.io/weathermaps/"
+        rel="noopener"
+      >
+        <WeatherMapsLogo aria-hidden="true" />
+        <span>
+          <b>Weather Maps</b>
+          <span class="project-description">
+            Mappe di previsione di pioggia, neve, temperatura e vento per il Nord
+            Italia, dai principali modelli globali e locali e dalla loro mediana,
+            aggiornate ogni ora.
+          </span>
+        </span>
+      </a>
     </details>
 
     <details>
@@ -96,5 +112,41 @@ import MatteoPortrait from "../assets/images/matteo-leoni-landscape.jpg";
 
   details + details {
     margin-top: 2rem;
+  }
+
+  /* a side project: logo + name + one line, flat like the rest of the site;
+     only the name takes the link hover color (see the post pager) */
+  .project-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    text-decoration: none;
+  }
+
+  .project-link:hover {
+    color: inherit;
+  }
+
+  .project-link:hover b {
+    color: var(--color-subtle);
+  }
+
+  .project-link svg {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .project-link > span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .project-description {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--color-subtle);
   }
 </style>
