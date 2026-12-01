@@ -122,6 +122,12 @@ const markers = await Promise.all(
     padding: 0.85rem 1rem;
   }
 
+  @media (orientation: portrait) {
+    .posts-map-dialog footer {
+      font-size: 0.75rem;
+    }
+  }
+
   /* :global() because scoped styles don't reach a child component's root */
   .posts-map-dialog :global(.close-button) {
     position: absolute;
@@ -257,6 +263,7 @@ const markers = await Promise.all(
           tap: false,
           attributionControl: false,
           zoomControl: false,
+          zoomSnap: 0.5,
         });
         // same lucide icons as the dialog's close button, not Leaflet's +/− text
         L.control
@@ -306,12 +313,18 @@ const markers = await Promise.all(
             });
           }),
         ).addTo(map);
-        // fixed view on the Alps instead of fitting the markers: a single
-        // faraway outing would otherwise zoom the whole map out; portrait
-        // screens are narrow, so step back one zoom level to keep the
-        // same stretch of the Alps in frame
-        const portrait = matchMedia("(orientation: portrait)").matches;
-        map.setView([45.5, 9.8], portrait ? 7 : 8);
+        // fixed frame on the Alps instead of fitting the markers: a single
+        // faraway outing would otherwise zoom the whole map out. The box
+        // spans the Western Alps to the Dolomites, where nearly all
+        // outings are; fitting it (in half zoom steps) keeps all of it in
+        // frame on any screen, phones included
+        map.fitBounds(
+          [
+            [44.1, 6.7],
+            [46.8, 12.4],
+          ],
+          { animate: false },
+        );
         dialog.classList.add("is-loaded");
       } catch (error) {
         console.error("Errore nel caricamento della mappa:", error);
