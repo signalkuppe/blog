@@ -355,6 +355,17 @@ const ogImg = await getImage({
       line-height: 1.4;
     }
 
+    /* only the title takes the link hover color: --color-subtle is mixed
+       from currentColor, so letting the whole link change would also dim
+       the label and the date */
+    .post-pager a:hover {
+      color: inherit;
+    }
+
+    .post-pager a:hover .pager-title {
+      color: var(--color-subtle);
+    }
+
     @media (orientation: portrait) {
       .post-pager .newer {
         margin-left: 0;
