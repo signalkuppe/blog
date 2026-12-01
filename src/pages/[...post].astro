@@ -286,6 +286,12 @@ const ogImg = await getImage({
         font-size: 1.375rem;
       }
 
+      /* rem, not em: without this the intro stayed at 16px, bigger than
+         the 15px body text on phones */
+      .post-description {
+        font-size: 0.875rem;
+      }
+
       article .post-aside {
         margin-top: 4rem;
         gap: 3rem;
