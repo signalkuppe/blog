@@ -7,7 +7,7 @@ import MapPinIcon from "../assets/icons/MapPin.svg";
 import CloseButton from "./CloseButton.astro";
 
 const posts = await getCollection("posts");
-// small cover thumbnails for the popups: transformed at build time like
+// small cover thumbnails for the popups (64px squares, 2x+ for retina): transformed at build time like
 // every other image (and cached across the paginated listing pages)
 const markers = await Promise.all(
   posts.flatMap((post) =>
@@ -26,7 +26,7 @@ const markers = await Promise.all(
             cover: (
               await getImage({
                 src: post.data.cover.src,
-                width: 480,
+                width: 240,
                 format: "webp",
                 quality: 60,
               })
@@ -144,51 +144,36 @@ const markers = await Promise.all(
     font-weight: 800 !important;
   }
 
+  /* a compact horizontal card, cover on the left, so the popup covers
+     little of the map; the width keeps popup + auto-pan padding inside
+     the map on narrow phones */
   :global(.posts-map-popup) {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    /* narrow phones: the popup plus its auto-pan padding must fit
-       inside the map, which is the viewport minus the dialog gaps */
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+    align-items: start;
     width: min(15rem, 100vw - 9rem);
     line-height: 1.4;
   }
 
   :global(.posts-map-popup img) {
+    grid-row: 1 / span 2;
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 3 / 2;
+    aspect-ratio: 1;
     object-fit: cover;
-    margin-bottom: 0.25rem;
   }
 
-  /* phones: a compact horizontal card, cover on the left, so the popup
-     covers less of the map */
-  @media (orientation: portrait) {
-    :global(.posts-map-popup) {
-      display: grid;
-      grid-template-columns: 4rem 1fr;
-      grid-template-rows: auto 1fr;
-      column-gap: 0.75rem;
-      row-gap: 0.25rem;
-      align-items: start;
-    }
+  :global(.posts-map-popup span) {
+    min-width: 0;
+  }
 
-    :global(.posts-map-popup img) {
-      grid-row: 1 / span 2;
-      aspect-ratio: 1;
-      margin-bottom: 0;
-    }
-
-    :global(.posts-map-popup span) {
-      min-width: 0;
-    }
-
-    /* the text column runs under the popup's close button */
-    :global(.posts-map-popup time) {
-      padding-right: 1.5rem;
-    }
+  /* the text column runs under the popup's close button */
+  :global(.posts-map-popup time) {
+    padding-right: 1.5rem;
   }
 
   /* the popup reads as one link: only the title takes the hover color */
@@ -345,8 +330,8 @@ const markers = await Promise.all(
     const cover = document.createElement("img");
     cover.src = marker.cover;
     cover.alt = "";
-    cover.width = 240;
-    cover.height = 160;
+    cover.width = 64;
+    cover.height = 64;
     cover.decoding = "async";
     const time = document.createElement("time");
     time.dateTime = marker.datetime;
