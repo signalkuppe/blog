@@ -217,7 +217,6 @@ const gpxUrl = `/gpx/${track.src}`;
           attributionControl: false,
           zoomControl: false,
         });
-        map.scrollWheelZoom.disable();
         L.control.zoom({ position: "topleft" }).addTo(map);
         // re-measure once layout settles: a map sized before the dialog
         // finishes laying out requests tiles for a smaller region
