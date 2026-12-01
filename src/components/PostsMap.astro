@@ -148,7 +148,8 @@ const markers = await Promise.all(
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    width: 15rem;
+    /* narrow phones: leave room for the map edges around the popup */
+    width: min(15rem, 100vw - 6rem);
     line-height: 1.4;
   }
 
@@ -159,6 +160,15 @@ const markers = await Promise.all(
     aspect-ratio: 3 / 2;
     object-fit: cover;
     margin-bottom: 0.25rem;
+  }
+
+  /* the popup reads as one link: only the title takes the hover color */
+  :global(.posts-map-popup:hover) {
+    color: inherit;
+  }
+
+  :global(.posts-map-popup:hover span) {
+    color: var(--color-subtle);
   }
 
   :global(.posts-map-popup time) {
