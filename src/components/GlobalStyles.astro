@@ -314,7 +314,8 @@
     font-size: 1.1rem;
     font-weight: 700;
     text-indent: 0;
-    color: var(--color-text);
+    /* inherit the dialog's color, like the close button's X */
+    color: inherit;
     background-color: var(--color-bg);
     border: 1px solid currentColor;
     border-radius: 0;
@@ -322,7 +323,7 @@
 
   :root:root .leaflet-container .leaflet-bar a:hover,
   :root:root .leaflet-container .leaflet-bar a:focus-visible {
-    color: var(--color-text);
+    color: inherit;
     background-color: var(--color-buttons);
   }
 
