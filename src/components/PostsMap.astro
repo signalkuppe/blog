@@ -148,8 +148,9 @@ const markers = await Promise.all(
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    /* narrow phones: leave room for the map edges around the popup */
-    width: min(15rem, 100vw - 6rem);
+    /* narrow phones: the popup plus its auto-pan padding must fit
+       inside the map, which is the viewport minus the dialog gaps */
+    width: min(15rem, 100vw - 9rem);
     line-height: 1.4;
   }
 
@@ -300,9 +301,11 @@ const markers = await Promise.all(
               fillColor: "red",
               fillOpacity: 0.5,
             }).bindPopup(() => popupContent(marker), {
-              // keep the popup clear of the zoom buttons and of the
-              // dialog's close button, both in the map's top corners
-              autoPanPadding: [48, 48],
+              // keep the popup clear of the zoom buttons (top left) and of
+              // the dialog's close button (top right): the top and left
+              // padding is enough for both, so phones keep their width
+              autoPanPaddingTopLeft: [48, 48],
+              autoPanPaddingBottomRight: [8, 8],
             });
           }),
         ).addTo(map);
