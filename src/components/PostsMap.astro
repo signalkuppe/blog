@@ -1,22 +1,41 @@
 ---
 import { getCollection } from "astro:content";
+import { getImage } from "astro:assets";
 import leafletCssUrl from "leaflet/dist/leaflet.css?url";
 import { mapTilesUrl } from "../constants";
 import MapPinIcon from "../assets/icons/MapPin.svg";
 import CloseButton from "./CloseButton.astro";
 
 const posts = await getCollection("posts");
-const markers = posts.flatMap((post) =>
-  post.data.location
-    ? [
-        {
-          lat: post.data.location.lat,
-          lon: post.data.location.lon,
-          title: post.data.title,
-          url: `/${post.id}/`,
-        },
-      ]
-    : [],
+// small cover thumbnails for the popups: transformed at build time like
+// every other image (and cached across the paginated listing pages)
+const markers = await Promise.all(
+  posts.flatMap((post) =>
+    post.data.location
+      ? [
+          (async () => ({
+            lat: post.data.location!.lat,
+            lon: post.data.location!.lon,
+            title: post.data.title,
+            date: post.data.date.toLocaleDateString("it-IT", {
+              day: "2-digit",
+              month: "2-digit",
+              year: "2-digit",
+            }),
+            datetime: post.data.date.toISOString(),
+            cover: (
+              await getImage({
+                src: post.data.cover.src,
+                width: 480,
+                format: "webp",
+                quality: 60,
+              })
+            ).src,
+            url: `/${post.id}/`,
+          }))(),
+        ]
+      : [],
+  ),
 );
 ---
 
@@ -124,6 +143,68 @@ const markers = posts.flatMap((post) =>
     font-family: var(--base-font) !important;
     font-weight: 800 !important;
   }
+
+  :global(.posts-map-popup) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    /* narrow phones: the popup plus its auto-pan padding must fit
+       inside the map, which is the viewport minus the dialog gaps */
+    width: min(15rem, 100vw - 9rem);
+    line-height: 1.4;
+  }
+
+  :global(.posts-map-popup img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    margin-bottom: 0.25rem;
+  }
+
+  /* phones: a compact horizontal card, cover on the left, so the popup
+     covers less of the map */
+  @media (orientation: portrait) {
+    :global(.posts-map-popup) {
+      display: grid;
+      grid-template-columns: 4rem 1fr;
+      grid-template-rows: auto 1fr;
+      column-gap: 0.75rem;
+      row-gap: 0.25rem;
+      align-items: start;
+    }
+
+    :global(.posts-map-popup img) {
+      grid-row: 1 / span 2;
+      aspect-ratio: 1;
+      margin-bottom: 0;
+    }
+
+    :global(.posts-map-popup span) {
+      min-width: 0;
+    }
+
+    /* the text column runs under the popup's close button */
+    :global(.posts-map-popup time) {
+      padding-right: 1.5rem;
+    }
+  }
+
+  /* the popup reads as one link: only the title takes the hover color */
+  :global(.posts-map-popup:hover) {
+    color: inherit;
+  }
+
+  :global(.posts-map-popup:hover span) {
+    color: var(--color-subtle);
+  }
+
+  :global(.posts-map-popup time) {
+    font-weight: 400;
+    font-size: 0.85rem;
+    color: var(--color-subtle);
+  }
 </style>
 
 <script>
@@ -146,7 +227,15 @@ const markers = posts.flatMap((post) =>
     const canvas = dialog.querySelector<HTMLElement>(".posts-map-canvas")!;
     const markers = JSON.parse(
       document.querySelector("#posts-map-data")!.textContent!,
-    ) as { lat: number; lon: number; title: string; url: string }[];
+    ) as {
+      lat: number;
+      lon: number;
+      title: string;
+      date: string;
+      datetime: string;
+      cover: string;
+      url: string;
+    }[];
     let map: any = null;
     let loading = false;
 
@@ -207,9 +296,6 @@ const markers = posts.flatMap((post) =>
            marker images don't survive bundling, circles need no assets */
         L.featureGroup(
           markers.map((marker) => {
-            const link = document.createElement("a");
-            link.href = marker.url;
-            link.textContent = marker.title;
             return L.circleMarker([marker.lat, marker.lon], {
               // red is only the fallback: the .posts-map-marker CSS rule
               // recolors stroke and fill with var(--color-map-marker)
@@ -219,7 +305,13 @@ const markers = posts.flatMap((post) =>
               weight: 2,
               fillColor: "red",
               fillOpacity: 0.5,
-            }).bindPopup(link);
+            }).bindPopup(() => popupContent(marker), {
+              // keep the popup clear of the zoom buttons (top left) and of
+              // the dialog's close button (top right): the top and left
+              // padding is enough for both, so phones keep their width
+              autoPanPaddingTopLeft: [48, 48],
+              autoPanPaddingBottomRight: [8, 8],
+            });
           }),
         ).addTo(map);
         // fixed view on the Alps instead of fitting the markers: a single
@@ -235,6 +327,34 @@ const markers = posts.flatMap((post) =>
         loading = false;
       }
     });
+  }
+
+  // cover, date and title, all one link to the post. Built as DOM nodes so
+  // a title can never inject markup, and only when a popup opens: an <img>
+  // starts downloading as soon as its src is set, even off-document
+  function popupContent(marker: {
+    title: string;
+    date: string;
+    datetime: string;
+    cover: string;
+    url: string;
+  }) {
+    const link = document.createElement("a");
+    link.href = marker.url;
+    link.className = "posts-map-popup";
+    const cover = document.createElement("img");
+    cover.src = marker.cover;
+    cover.alt = "";
+    cover.width = 240;
+    cover.height = 160;
+    cover.decoding = "async";
+    const time = document.createElement("time");
+    time.dateTime = marker.datetime;
+    time.textContent = marker.date;
+    const title = document.createElement("span");
+    title.textContent = marker.title;
+    link.append(cover, time, title);
+    return link;
   }
 
   function loadStylesheet(href: string) {

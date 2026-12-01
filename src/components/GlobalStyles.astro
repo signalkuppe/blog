@@ -395,4 +395,41 @@
     color: var(--color-subtle);
     background-color: var(--color-bg);
   }
+
+  /* Leaflet popups: same flat look as the site's popovers (menu, meteo
+     tooltips): page background and text color, thin border, no radius or
+     shadow, following light/dark */
+  :root:root .leaflet-container .leaflet-popup-content-wrapper,
+  :root:root .leaflet-container .leaflet-popup-tip {
+    background: var(--color-bg);
+    color: var(--color-text);
+    border: 1px solid var(--color-subtle);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  :root:root .leaflet-container .leaflet-popup-content {
+    margin: 1rem;
+  }
+
+  /* bordered square like the dialogs' close button, so it stays visible
+     over the popup's cover photo */
+  :root:root .leaflet-container a.leaflet-popup-close-button {
+    top: 0.5rem;
+    right: 0.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    font: 700 1.1rem/1 var(--base-font);
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    border: 1px solid currentColor;
+  }
+
+  :root:root .leaflet-container a.leaflet-popup-close-button:hover {
+    color: var(--color-text);
+    background-color: var(--color-buttons);
+  }
 </style>
