@@ -132,9 +132,16 @@ const markers = await Promise.all(
 
   /* CSS wins over the SVG presentation attributes Leaflet sets,
      and var() only resolves in CSS, not in attributes */
+  /* solid dark dots with a light ring that lifts them off the tiles and
+     off each other; same in both themes, like the tiles */
   :global(.posts-map-marker) {
-    stroke: var(--color-map-marker);
+    stroke: var(--color-map-marker-ring);
     fill: var(--color-map-marker);
+    transition: stroke-width 0.15s ease;
+  }
+
+  :global(.posts-map-marker:hover) {
+    stroke-width: 5;
   }
 
   :global(.leaflet-container .leaflet-popup-content a) {
@@ -282,14 +289,14 @@ const markers = await Promise.all(
         L.featureGroup(
           markers.map((marker) => {
             return L.circleMarker([marker.lat, marker.lon], {
-              // red is only the fallback: the .posts-map-marker CSS rule
-              // recolors stroke and fill with var(--color-map-marker)
+              // colors are only the fallback: the .posts-map-marker CSS
+              // rule recolors stroke and fill from the theme tokens
               className: "posts-map-marker",
-              radius: 7,
-              color: "red",
+              radius: 5,
+              color: "white",
               weight: 2,
-              fillColor: "red",
-              fillOpacity: 0.5,
+              fillColor: "black",
+              fillOpacity: 1,
             }).bindPopup(() => popupContent(marker), {
               // keep the popup clear of the zoom buttons (top left) and of
               // the dialog's close button (top right): the top and left
