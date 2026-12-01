@@ -276,7 +276,11 @@ const markers = await Promise.all(
               weight: 2,
               fillColor: "red",
               fillOpacity: 0.5,
-            }).bindPopup(() => popupContent(marker));
+            }).bindPopup(() => popupContent(marker), {
+              // keep the popup clear of the zoom buttons and of the
+              // dialog's close button, both in the map's top corners
+              autoPanPadding: [48, 48],
+            });
           }),
         ).addTo(map);
         // fixed view on the Alps instead of fitting the markers: a single
