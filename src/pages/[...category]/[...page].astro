@@ -174,8 +174,11 @@ const postsCountLabel = `${page.total} ${page.total === 1 ? "uscita" : "uscite"}
   }
 
   @media (orientation: portrait) {
+    /* smaller on phones so it doesn't compete with the page title */
     .intro {
       margin-bottom: 2rem;
+      font-size: 0.875rem;
+      line-height: 1.6;
     }
 
     h2 {

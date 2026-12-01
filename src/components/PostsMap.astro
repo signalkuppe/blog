@@ -122,6 +122,13 @@ const markers = await Promise.all(
     padding: 0.85rem 1rem;
   }
 
+  /* small enough for the hint to fit on one line on a 375px phone */
+  @media (orientation: portrait) {
+    .posts-map-dialog footer {
+      font-size: 0.7rem;
+    }
+  }
+
   /* :global() because scoped styles don't reach a child component's root */
   .posts-map-dialog :global(.close-button) {
     position: absolute;
@@ -292,7 +299,7 @@ const markers = await Promise.all(
               // colors are only the fallback: the .posts-map-marker CSS
               // rule recolors stroke and fill from the theme tokens
               className: "posts-map-marker",
-              radius: 5,
+              radius: 7,
               color: "white",
               weight: 2,
               fillColor: "black",
@@ -307,11 +314,11 @@ const markers = await Promise.all(
           }),
         ).addTo(map);
         // fixed view on the Alps instead of fitting the markers: a single
-        // faraway outing would otherwise zoom the whole map out; portrait
-        // screens are narrow, so step back one zoom level to keep the
-        // same stretch of the Alps in frame
+        // faraway outing would otherwise zoom the whole map out. Centered
+        // so the Western Alps (down to the Monviso) and the Dolomites are
+        // both in frame; narrow portrait screens need two zoom levels less
         const portrait = matchMedia("(orientation: portrait)").matches;
-        map.setView([45.5, 9.8], portrait ? 7 : 8);
+        map.setView(portrait ? [45.5, 9.5] : [45.6, 9.5], portrait ? 6 : 8);
         dialog.classList.add("is-loaded");
       } catch (error) {
         console.error("Errore nel caricamento della mappa:", error);
