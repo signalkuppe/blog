@@ -290,4 +290,44 @@
     overflow: hidden;
     white-space: nowrap;
   }
+
+  /* Leaflet zoom controls: same look as CloseButton.astro, themed with the
+     page tokens. The :root:root .leaflet-container prefix outranks
+     leaflet.css, which is injected later as a <link> and wins any tie */
+  :root:root .leaflet-container .leaflet-bar {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  :root:root .leaflet-container .leaflet-bar a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 2rem;
+    height: 2rem;
+    line-height: 1;
+    font-family: var(--base-font);
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-indent: 0;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    border: 1px solid currentColor;
+    border-radius: 0;
+  }
+
+  :root:root .leaflet-container .leaflet-bar a:hover,
+  :root:root .leaflet-container .leaflet-bar a:focus-visible {
+    color: var(--color-text);
+    background-color: var(--color-buttons);
+  }
+
+  :root:root .leaflet-container .leaflet-bar a.leaflet-disabled {
+    color: var(--color-subtle);
+    background-color: var(--color-bg);
+  }
 </style>
