@@ -314,9 +314,9 @@ const markers = await Promise.all(
         ).addTo(map);
         // fixed frame on the Alps instead of fitting the markers: a single
         // faraway outing would otherwise zoom the whole map out. The box
-        // spans the Western Alps (down to the Monviso) to the Dolomites, where nearly all
-        // outings are; fitting it keeps all of it in frame on any screen,
-        // phones included
+        // spans the Western Alps (down to the Monviso) to the Dolomites,
+        // where nearly all outings are; fitting it keeps all of it in
+        // frame on any screen, phones included
         map.fitBounds(
           [
             [44.1, 6.6],
