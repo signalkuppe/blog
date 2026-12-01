@@ -404,51 +404,6 @@ import CloseButton from "./CloseButton.astro";
     margin-block-end: auto;
   }
 
-  /* Enter/exit animation for the search dialog (same idiom as the
-     gallery modal): fade + slight scale, backdrop fades along.
-     allow-discrete lets display/overlay wait for the transition. */
-  @media (prefers-reduced-motion: no-preference) {
-    dialog {
-      opacity: 0;
-      scale: 0.96;
-      transition:
-        opacity 0.2s ease,
-        scale 0.2s ease,
-        overlay 0.2s ease allow-discrete,
-        display 0.2s ease allow-discrete;
-    }
-
-    dialog[open] {
-      opacity: 1;
-      scale: 1;
-    }
-
-    @starting-style {
-      dialog[open] {
-        opacity: 0;
-        scale: 0.96;
-      }
-    }
-
-    dialog::backdrop {
-      opacity: 0;
-      transition:
-        opacity 0.2s ease,
-        overlay 0.2s ease allow-discrete,
-        display 0.2s ease allow-discrete;
-    }
-
-    dialog[open]::backdrop {
-      opacity: 1;
-    }
-
-    @starting-style {
-      dialog[open]::backdrop {
-        opacity: 0;
-      }
-    }
-  }
-
   /* :global() because scoped styles don't reach a child component's root */
   #search-dialog :global(.close-button) {
     position: absolute;

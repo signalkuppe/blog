@@ -187,6 +187,68 @@
     background-color: rgba(0, 0, 0, 0.85);
   }
 
+  /* Enter/exit animation shared by every dialog: fade, slight rise and
+     scale-up on open, reversed (a bit quicker) on close; the backdrop fades
+     along. allow-discrete keeps display/overlay alive until the exit ends.
+     :where() keeps specificity at zero so component styles still win; the
+     gallery lightbox has its own enter-only animation and is left out. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(dialog:not(.gallery-image-dialog)) {
+      --dialog-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      opacity: 0;
+      scale: 0.96;
+      translate: 0 0.75rem;
+      transition:
+        opacity 0.18s ease-in,
+        scale 0.18s ease-in,
+        translate 0.18s ease-in,
+        overlay 0.18s ease-in allow-discrete,
+        display 0.18s ease-in allow-discrete;
+    }
+
+    :where(dialog:not(.gallery-image-dialog))[open] {
+      opacity: 1;
+      scale: 1;
+      translate: 0 0;
+      transition:
+        opacity 0.28s var(--dialog-ease),
+        scale 0.28s var(--dialog-ease),
+        translate 0.28s var(--dialog-ease),
+        overlay 0.28s var(--dialog-ease) allow-discrete,
+        display 0.28s var(--dialog-ease) allow-discrete;
+    }
+
+    @starting-style {
+      :where(dialog:not(.gallery-image-dialog))[open] {
+        opacity: 0;
+        scale: 0.96;
+        translate: 0 0.75rem;
+      }
+    }
+
+    :where(dialog:not(.gallery-image-dialog))::backdrop {
+      opacity: 0;
+      transition:
+        opacity 0.18s ease-in,
+        overlay 0.18s ease-in allow-discrete,
+        display 0.18s ease-in allow-discrete;
+    }
+
+    :where(dialog:not(.gallery-image-dialog))[open]::backdrop {
+      opacity: 1;
+      transition:
+        opacity 0.28s ease-out,
+        overlay 0.28s ease-out allow-discrete,
+        display 0.28s ease-out allow-discrete;
+    }
+
+    @starting-style {
+      :where(dialog:not(.gallery-image-dialog))[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+
   dl {
     display: grid;
     grid-template-columns: max-content 1fr;
