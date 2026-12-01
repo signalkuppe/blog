@@ -11,7 +11,9 @@
     );
     --color-buttons: light-dark(#e9ecef, #2c2c2c);
     --color-input-bg: light-dark(#fff, #2c2c2c);
-    --color-map-marker: var(--color-text);
+    /* fixed, not light-dark(): the map tiles stay light in dark mode */
+    --color-map-marker: #2c3e50;
+    --color-map-marker-ring: #f8f9fa;
     --color-graph-grid: color-mix(in oklab, currentColor 10%, transparent);
     --color-graph-line: #1082e8;
     --color-weather-card-bg: light-dark(

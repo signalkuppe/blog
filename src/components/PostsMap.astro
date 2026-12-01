@@ -132,10 +132,10 @@ const markers = await Promise.all(
 
   /* CSS wins over the SVG presentation attributes Leaflet sets,
      and var() only resolves in CSS, not in attributes */
-  /* solid dots in the text color with a page-colored ring that lifts
-     them off the tiles; both follow light/dark */
+  /* solid dark dots with a light ring that lifts them off the tiles and
+     off each other; same in both themes, like the tiles */
   :global(.posts-map-marker) {
-    stroke: var(--color-bg);
+    stroke: var(--color-map-marker-ring);
     fill: var(--color-map-marker);
     transition: stroke-width 0.15s ease;
   }
