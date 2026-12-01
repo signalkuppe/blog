@@ -69,22 +69,24 @@ import WeatherMapsLogo from "../assets/images/weathermaps-logo.svg";
         > potete spluciare il sorgente di questo sito, realizzato con Astro. Solo
         html, css e javascript, per un blog rimane la scelta migliore 😉
       </p>
-      <h3 class="project-title">
-        <a href="https://signalkuppe.github.io/weathermaps/" rel="noopener"
-          >Weather Maps</a
-        >
-      </h3>
+      <h3 class="project-title">Weathermaps</h3>
       <p>
         Ho sviluppato una webapp per consultare rapidamente i modelli
         meteorologici locali ad alta risoluzione.
       </p>
       <a
-        class="project-logo"
+        class="project-card"
         href="https://signalkuppe.github.io/weathermaps/"
         rel="noopener"
-        aria-label="Apri Weather Maps"
       >
         <WeatherMapsLogo aria-hidden="true" />
+        <span class="project-card-text">
+          <b>Weathermaps</b>
+          <span>
+            Pioggia, neve, temperatura e vento dei modelli meteo a confronto sul
+            Nord Italia, aggiornati ogni ora.
+          </span>
+        </span>
       </a>
     </details>
 
@@ -116,23 +118,44 @@ import WeatherMapsLogo from "../assets/images/weathermaps-logo.svg";
     margin-top: 2rem;
   }
 
-  /* a side project: small heading, one line, then its logo */
+  /* a side project: heading, one line, then a clickable card with the
+     app's logo and its meta description */
   .project-title {
     margin-top: 2rem;
     margin-bottom: 0;
   }
 
-  .project-title a {
+  .project-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid currentColor;
     text-decoration: none;
   }
 
-  .project-logo {
-    display: inline-block;
+  /* the card itself reacts, not the text color: --color-subtle is mixed
+     from currentColor and would dim the description too */
+  .project-card:hover {
+    color: inherit;
+    background-color: var(--color-buttons);
   }
 
-  .project-logo svg {
-    display: block;
+  .project-card svg {
+    flex: none;
     width: 3rem;
     height: 3rem;
+  }
+
+  .project-card-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .project-card-text span {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--color-subtle);
   }
 </style>
