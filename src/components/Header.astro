@@ -2,8 +2,6 @@
 import { siteTitle } from "../constants";
 import SearchIcon from "../assets/icons/Search.svg";
 import HamburgerIcon from "../assets/icons/Hamburger.svg";
-import SunIcon from "../assets/icons/Sun.svg";
-import MoonIcon from "../assets/icons/Moon.svg";
 import CloseButton from "./CloseButton.astro";
 ---
 
@@ -25,28 +23,46 @@ import CloseButton from "./CloseButton.astro";
     </div>
 
     <div class="header-right">
-      <!-- Toggle button (aria-pressed) rather than a switch/checkbox: a
-           plain button announces name + state in every screen reader. The
-           two visual segments are decorative (aria-hidden); the accessible
-           name + pressed state carry the meaning. JS-only control, so it
-           stays hidden until the script binds it. -->
+      <!-- Theme toggle (aria-pressed = dark): a plain button announces
+           name + state in every screen reader. The icon shows the active
+           theme and morphs between the two: the sun's rays pop out, its
+           core swells into a disc and a cutout slides in to carve the
+           crescent. JS-only control, hidden until the script binds it. -->
       <button
         type="button"
-        class="theme-toggle"
+        class="icon-button theme-toggle"
         aria-pressed="false"
         hidden
         data-theme-toggle
       >
-        <!-- labels are screen-reader-only: together they name the button
-             "Tema chiaro Tema scuro"; aria-pressed carries the state -->
-        <span class="visually-hidden">Tema chiaro</span>
-        <span class="switch" aria-hidden="true">
-          <span class="knob">
-            <SunIcon class="icon-sun" />
-            <MoonIcon class="icon-moon" />
-          </span>
-        </span>
         <span class="visually-hidden">Tema scuro</span>
+        <svg class="theme-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <mask id="theme-icon-cutout">
+            <rect x="-4" y="-4" width="32" height="32" fill="white"></rect>
+            <circle class="cutout" cx="17" cy="7" r="6.5" fill="black"></circle>
+          </mask>
+          <circle
+            class="core"
+            cx="12"
+            cy="12"
+            fill="currentColor"
+            mask="url(#theme-icon-cutout)"></circle>
+          <g
+            class="rays"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path style="--i: 0" d="M12 2v2"></path>
+            <path style="--i: 1" d="m19.07 4.93-1.41 1.41"></path>
+            <path style="--i: 2" d="M20 12h2"></path>
+            <path style="--i: 3" d="m17.66 17.66 1.41 1.41"></path>
+            <path style="--i: 4" d="M12 20v2"></path>
+            <path style="--i: 5" d="m6.34 17.66-1.41 1.41"></path>
+            <path style="--i: 6" d="M2 12h2"></path>
+            <path style="--i: 7" d="m4.93 4.93 1.41 1.41"></path>
+          </g>
+        </svg>
       </button>
 
       <!-- Sounds on/off (aria-pressed = sounds on): bound by
@@ -147,8 +163,8 @@ import CloseButton from "./CloseButton.astro";
     button.dataset.bound = "true";
 
     // Initial state: the saved choice, or the OS preference. Set while the
-    // button is still display:none so the knob doesn't visibly slide into
-    // its restored position on page load.
+    // button is still display:none so the icon doesn't visibly morph into
+    // its restored state on page load.
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     const dark =
       saved === "dark" ||
@@ -156,16 +172,16 @@ import CloseButton from "./CloseButton.astro";
     button.setAttribute("aria-pressed", String(dark));
     button.hidden = false;
 
-    // Enable the knob transition only once the initial state has actually
+    // Enable the icon transitions only once the initial state has actually
     // been painted (double rAF = at least one rendered frame), so restoring
     // a saved theme can never animate, in any browser.
     requestAnimationFrame(() =>
       requestAnimationFrame(() => button.classList.add("is-ready")),
     );
 
-    // Keep in sync with the .knob transition duration in the CSS below:
-    // the page cross-fade starts once the knob has finished sliding.
-    const KNOB_ANIMATION_MS = 200;
+    // The page cross-fade starts once the icon's morph is well under way
+    // (see the .theme-icon transitions in the CSS below)
+    const ICON_ANIMATION_MS = 200;
 
     button.addEventListener("click", () => {
       const dark = button.getAttribute("aria-pressed") !== "true";
@@ -194,11 +210,11 @@ import CloseButton from "./CloseButton.astro";
         }
       };
 
-      // No knob animation under reduced motion → no reason to wait.
+      // No icon animation under reduced motion → no reason to wait.
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
         start();
       } else {
-        setTimeout(start, KNOB_ANIMATION_MS);
+        setTimeout(start, ICON_ANIMATION_MS);
       }
     });
   }
@@ -326,73 +342,78 @@ import CloseButton from "./CloseButton.astro";
     align-items: center;
   }
 
-  /* iOS-style switch: pill track with a sliding knob carrying the current
-     theme's icon; the two labels sit outside the track */
-  .theme-toggle {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0;
-    background: none;
-    border: none;
-    color: inherit;
+  /* Theme icon: sun (light) ↔ moon (dark). Each state is a set of
+     transforms on the same shapes, so CSS transitions do the morph */
+  .theme-icon {
+    overflow: visible;
   }
 
-  .theme-toggle:active {
-    transform: none;
+  .theme-icon .core {
+    r: 4.5px;
   }
 
-  .switch {
-    position: relative;
-    width: 2.75rem;
-    height: 1.5rem;
-    border: 1px solid currentColor;
-    border-radius: 999px;
-    background: var(--color-buttons);
-    flex-shrink: 0;
+  .theme-icon .cutout {
+    /* parked outside the core in light mode */
+    translate: 8px -8px;
   }
 
-  .knob {
-    position: absolute;
-    top: 50%;
-    left: 3px;
-    translate: 0 -50%;
-    width: 1.1rem;
-    height: 1.1rem;
-    border-radius: 50%;
-    background: var(--color-text);
-    color: var(--color-bg);
-    display: grid;
-    place-items: center;
+  .theme-icon .rays path {
+    transform-box: fill-box;
+    transform-origin: center;
   }
 
-  .theme-toggle[aria-pressed="true"] .knob {
-    /* track width - knob - inset on both sides */
-    translate: calc(2.75rem - 1.1rem - 8px) -50%;
+  .theme-toggle[aria-pressed="true"] .theme-icon {
+    rotate: 40deg;
   }
 
-  /* The transition is enabled only after the script has painted the
-     restored state (.is-ready, added one frame later): otherwise the knob
-     visibly slides into position on every page load in dark mode. */
+  .theme-toggle[aria-pressed="true"] .theme-icon .core {
+    r: 9px;
+  }
+
+  .theme-toggle[aria-pressed="true"] .theme-icon .cutout {
+    translate: 0 0;
+  }
+
+  .theme-toggle[aria-pressed="true"] .theme-icon .rays path {
+    scale: 0;
+    opacity: 0;
+  }
+
+  /* Transitions only after the script has painted the restored state
+     (.is-ready, added one frame later): otherwise the icon would morph
+     on every page load in dark mode. To dark: rays retract all at once,
+     then the disc grows and the crescent is carved. To light: the
+     crescent opens up, then the rays pop back one after another */
   @media (prefers-reduced-motion: no-preference) {
-    .theme-toggle.is-ready .knob {
-      transition: translate 0.2s ease;
+    .theme-toggle.is-ready .theme-icon {
+      transition: rotate 450ms cubic-bezier(0.3, 1.4, 0.5, 1);
     }
-  }
 
-  .knob svg {
-    width: 0.75rem;
-    height: 0.75rem;
-  }
+    .theme-toggle.is-ready .theme-icon .core {
+      transition: r 300ms ease 100ms;
+    }
 
-  /* the knob's icon shows the active theme */
-  .knob .icon-moon,
-  .theme-toggle[aria-pressed="true"] .knob .icon-sun {
-    display: none;
-  }
+    .theme-toggle.is-ready .theme-icon .cutout {
+      transition: translate 300ms ease 100ms;
+    }
 
-  .theme-toggle[aria-pressed="true"] .knob .icon-moon {
-    display: block;
+    .theme-toggle.is-ready .theme-icon .rays path {
+      transition:
+        scale 150ms ease,
+        opacity 150ms ease;
+    }
+
+    .theme-toggle.is-ready[aria-pressed="false"] .theme-icon .core,
+    .theme-toggle.is-ready[aria-pressed="false"] .theme-icon .cutout {
+      transition-delay: 0ms;
+    }
+
+    .theme-toggle.is-ready[aria-pressed="false"] .theme-icon .rays path {
+      transition:
+        scale 250ms cubic-bezier(0.3, 1.6, 0.5, 1),
+        opacity 100ms ease;
+      transition-delay: calc(200ms + var(--i) * 40ms);
+    }
   }
 
   .icon-button {
