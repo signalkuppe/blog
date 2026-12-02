@@ -20,16 +20,41 @@ const name = (WEATHER_ICON_FILES[icon] ?? WEATHER_ICON_FILES.cloudy)[
 ];
 
 const svg = files[`../assets/weather-icons/${name}.svg`];
-const src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+const toSrc = (code) => `data:image/svg+xml,${encodeURIComponent(code)}`;
+
+// The stock palette is drawn for dark backgrounds: its near-white clouds
+// and pale rain vanished on the light "carta" paper. An <img> can't read
+// the page's light-dark() tokens, so a light copy is built with the greys
+// inverted (the front cloud darkest, as the brightest one is on dark) and
+// the rain blue deepened; CSS shows the copy matching the theme
+const LIGHT_COLORS = {
+  "#e5e7eb": "#5b6270",
+  "#d1d5db": "#727985",
+  "#9ca3af": "#8f96a1",
+  "#72b8d4": "#3a8db4",
+  "#72b9d5": "#3a8db4",
+};
+const lightSvg = svg.replace(
+  /#[0-9a-f]{6}\b/gi,
+  (hex) => LIGHT_COLORS[hex.toLowerCase()] ?? hex,
+);
 ---
 
 <img
-  src={src}
+  src={toSrc(lightSvg)}
   width={size}
   height={size}
   alt={label ?? ""}
   decoding="sync"
-  class="weather-icon"
+  class="weather-icon for-light"
+/>
+<img
+  src={toSrc(svg)}
+  width={size}
+  height={size}
+  alt={label ?? ""}
+  decoding="sync"
+  class="weather-icon for-dark"
 />
 
 <style>
@@ -37,5 +62,28 @@ const src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
      and has a transparent background */
   .weather-icon {
     background: none;
+  }
+
+  /* one copy per theme, following the same rules as light-dark(): the OS
+     preference unless the visitor picked a theme (data-theme on <html>).
+     The hidden copy is display:none, so screen readers read only one */
+  .for-dark {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .for-light {
+      display: none;
+    }
+    :global(:root:not([data-theme="light"])) .for-dark {
+      display: inline;
+    }
+  }
+
+  :global(:root[data-theme="dark"]) .for-light {
+    display: none;
+  }
+  :global(:root[data-theme="dark"]) .for-dark {
+    display: inline;
   }
 </style>
