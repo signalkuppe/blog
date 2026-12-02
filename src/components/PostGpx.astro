@@ -148,6 +148,26 @@ const gpxUrl = `/gpx/${track.src}`;
     border-color: var(--color-graph-grid);
   }
 
+  /* a full-height phone dialog stretched the profile into a tall, narrow
+     strip: in portrait the chart keeps a landscape shape and the dialog
+     shrinks around it */
+  @media (orientation: portrait) {
+    /* fit-content, not auto: a modal dialog is pinned top and bottom
+       (inset: 0), so auto stretches it to the full viewport again */
+    .post-chart-dialog {
+      height: fit-content;
+    }
+
+    .post-chart-dialog::before {
+      min-height: 12rem;
+    }
+
+    .post-chart-canvas {
+      height: auto;
+      aspect-ratio: 4 / 3;
+    }
+  }
+
   .post-map-dialog footer,
   .post-chart-dialog footer {
     height: var(--dialog-footer-height);
