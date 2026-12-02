@@ -96,6 +96,13 @@
     color: var(--color-link-hover);
   }
 
+  /* light: an ochre highlighter on the paper instead of the stock
+     yellow; dark keeps the browser's Mark colors */
+  mark {
+    background-color: light-dark(#ecc98a, Mark);
+    color: light-dark(var(--color-text), MarkText);
+  }
+
   input,
   textarea,
   select {
