@@ -20,7 +20,7 @@ There are no tests and no lint script. A full build is slow the first time (Shar
 
 The SSR pages need env vars locally: `SIGNALKUPPE_WEBSITE_WEATHERLINK_APIKEY` and `SIGNALKUPPE_WEBSITE_WEATHERLINK_SECRET` (WeatherLink API, used by the meteo page).
 
-The maps (posts map, GPX tracks) use Mapbox Outdoors raster tiles; the public `pk.` token comes from `PUBLIC_MAPBOX_TOKEN` in `.env` (never committed, the repo is public). It is read at build time, so it must be set wherever the build runs; without it the maps fall back to Thunderforest.
+The maps (posts map, GPX tracks) use Mapbox Outdoors raster tiles; the public `pk.` token comes from `PUBLIC_MAPBOX_TOKEN`, with separate tokens per mode: `.env.development` for `npm run dev`, `.env.production` for builds (deploy:test and deploy:prod too). Both files are gitignored (the repo is public). It is read at build time; a value set in the Netlify env overrides the files during `netlify deploy --build`. Without a token the maps fall back to Thunderforest.
 
 ## Architecture
 
