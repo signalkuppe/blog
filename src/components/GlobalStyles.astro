@@ -378,7 +378,8 @@
     box-shadow: none;
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    /* room for the first button's shadow above the second */
+    gap: 0.5rem;
   }
 
   :root:root .leaflet-container .leaflet-bar a {
@@ -393,6 +394,16 @@
     background-color: var(--color-bg);
     border: 1px solid currentColor;
     border-radius: 0;
+    /* same pushy shadow as the site's buttons (see :where(button)) */
+    box-shadow: 3px 3px 0 currentColor;
+    transition:
+      translate 60ms ease,
+      box-shadow 60ms ease;
+  }
+
+  :root:root .leaflet-container .leaflet-bar a:active:not(.leaflet-disabled) {
+    translate: 3px 3px;
+    box-shadow: 0 0 0 currentColor;
   }
 
   :root:root .leaflet-container .leaflet-bar a svg {
@@ -410,6 +421,7 @@
   :root:root .leaflet-container .leaflet-bar a.leaflet-disabled {
     color: var(--color-subtle);
     background-color: var(--color-bg);
+    box-shadow: none;
   }
 
   /* Leaflet popups: same flat look as the site's popovers (menu, meteo
