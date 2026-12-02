@@ -91,8 +91,10 @@
   });
 
   // ── Sounds on/off toggles (header on wide screens, footer on phones) ──
-  // aria-pressed = sounds on. Turning them on plays a click as
-  // confirmation; turning them off stays silent. Every copy is kept in sync
+  // aria-pressed = sounds on. Same on/off pair as the theme toggle, played
+  // both ways: turning sounds off still confirms with the "off" sound,
+  // the last one heard until they're switched back on. Every copy is
+  // kept in sync
   const toggles = document.querySelectorAll<HTMLButtonElement>(
     "[data-sound-toggle]",
   );
@@ -100,23 +102,35 @@
     toggles.forEach((toggle) =>
       toggle.setAttribute("aria-pressed", String(enabled())),
     );
+  // its own sounds load on hover even while muted: pressing it may be
+  // what turns them on
+  const preloadToggleSounds = () => {
+    for (const name of [TOGGLE_ON, TOGGLE_OFF]) {
+      if (loaded.has(name)) continue;
+      loaded.add(name);
+      load(name);
+    }
+  };
   // state and visibility are restored pre-paint by SoundToggle.astro's
   // inline script; repeated here in case that markup ever changes
   sync();
   toggles.forEach((toggle) => {
     toggle.hidden = false;
     toggle.classList.add("is-ready");
+    toggle.addEventListener("pointerover", preloadToggleSounds, {
+      passive: true,
+    });
     toggle.addEventListener("click", () => {
       const on = !enabled();
       localStorage.setItem(SOUND_STORAGE_KEY, on ? "on" : "off");
       sync();
-      if (on) {
-        press(BUTTON_SOUND, { volume: VOLUME, playbackRate: rate() });
-        setTimeout(
-          () => release(BUTTON_SOUND, { volume: VOLUME, playbackRate: rate() }),
-          90,
-        );
-      }
+      preloadToggleSounds();
+      const name = on ? TOGGLE_ON : TOGGLE_OFF;
+      press(name, { volume: VOLUME, playbackRate: rate() });
+      setTimeout(
+        () => release(name, { volume: VOLUME, playbackRate: rate() }),
+        90,
+      );
     });
   });
 </script>
