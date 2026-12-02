@@ -1,0 +1,83 @@
+---
+// Tactile click sounds for every <button>, plus a distinct on/off pair for
+// the theme toggle. Sounds from the button-sounds package (MIT, by Josh
+// Comeau), self-hosted in /public/sounds: only the three files used here
+// are copied (`npx button-sounds copy` would copy all 57).
+---
+
+<script>
+  import { load, press, release, setPath } from "button-sounds";
+
+  const BUTTON_SOUND = "hi75-soft";
+  // pressing the toggle turns dark mode on (aria-pressed="true")
+  const TOGGLE_ON = "tonal-on";
+  const TOGGLE_OFF = "tonal-off";
+  // low: sound is rare on the web, don't startle anyone with speakers up
+  const VOLUME = 0.3;
+
+  setPath("/sounds");
+
+  // reduced motion doubles as "keep the page quiet"; checked on every
+  // press so changing the OS setting applies without a reload
+  const quiet = () =>
+    matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const buttonOf = (event: Event) =>
+    event.target instanceof Element
+      ? event.target.closest<HTMLButtonElement>("button:not(:disabled)")
+      : null;
+
+  const isToggle = (button: HTMLButtonElement) =>
+    button.matches("[data-theme-toggle]");
+
+  const soundFor = (button: HTMLButtonElement) => {
+    if (!isToggle(button)) return BUTTON_SOUND;
+    // the sound of the state the press is switching to
+    return button.getAttribute("aria-pressed") === "true"
+      ? TOGGLE_OFF
+      : TOGGLE_ON;
+  };
+
+  // a tiny random pitch so repeated clicks never sound identical
+  const rate = () => 0.95 + Math.random() * 0.1;
+
+  // Nothing is downloaded (Howler, mp3s) until a pointer first reaches a
+  // button: hovering preloads on desktop; on touch the first tap loads
+  // the sound and may play it a beat late
+  const loaded = new Set<string>();
+  const preload = (button: HTMLButtonElement) => {
+    const names = isToggle(button) ? [TOGGLE_ON, TOGGLE_OFF] : [BUTTON_SOUND];
+    for (const name of names) {
+      if (loaded.has(name)) continue;
+      loaded.add(name);
+      load(name);
+    }
+  };
+
+  document.addEventListener(
+    "pointerover",
+    (event) => {
+      const button = buttonOf(event);
+      if (button && !quiet()) preload(button);
+    },
+    { passive: true },
+  );
+
+  // Delegated, so buttons rendered later (map popups, dialogs) sound too.
+  // The release listener goes on window inside the press handler, as the
+  // library recommends: the release always follows its own press, even
+  // when the pointer slides off the button before letting go
+  document.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || quiet()) return;
+    const button = buttonOf(event);
+    if (!button) return;
+    preload(button);
+    const name = soundFor(button);
+    press(name, { volume: VOLUME, playbackRate: rate() });
+    window.addEventListener(
+      "pointerup",
+      () => release(name, { volume: VOLUME, playbackRate: rate() }),
+      { once: true },
+    );
+  });
+</script>
