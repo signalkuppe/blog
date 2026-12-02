@@ -24,12 +24,15 @@
     --color-map-marker: #2c3e50;
     --color-map-marker-ring: #f8f9fa;
     --color-graph-grid: color-mix(in oklab, currentColor 10%, transparent);
-    --color-graph-line: #1082e8;
+    /* light: the rust of the link hover; dark keeps the blue */
+    --color-graph-line: light-dark(#a03a0d, #1082e8);
     --color-weather-card-bg: light-dark(
       color-mix(in oklab, var(--color-bg), black 2.5%),
       color-mix(in oklab, var(--color-bg), black 10%)
     );
-    --color-weather-graph-alt-line: orange;
+    /* light: the old blue, so a second series stays distinct from the
+       rust line (orange was too close to it) */
+    --color-weather-graph-alt-line: light-dark(#1082e8, orange);
     /* text colors: each variant keeps the hue and is tuned to ≥4.5:1 (WCAG
        AA) on both the page and the card background of its theme */
     --color-weather-min-value: light-dark(#0b62ad, #1688ef);
