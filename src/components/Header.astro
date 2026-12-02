@@ -446,6 +446,9 @@ import CloseButton from "./CloseButton.astro";
   .icon-button {
     background: none;
     border: none;
+    /* borderless: no pushy shadow (see GlobalStyles) */
+    box-shadow: none;
+    translate: none;
     padding: 0.5rem;
     display: inline-flex;
     color: inherit;

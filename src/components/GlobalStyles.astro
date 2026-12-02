@@ -159,14 +159,28 @@
     font-weight: 700;
   }
 
+  /* "Pushy" buttons: a hard offset shadow (no blur, same color as the
+     border) that the button sinks into when pressed, like a key going
+     down. Zero specificity (:where) so any component style wins: the
+     borderless ones (icon buttons, all:unset image buttons, …) reset
+     box-shadow and translate */
+  :where(button) {
+    box-shadow: 3px 3px 0 currentColor;
+    transition:
+      translate 60ms ease,
+      box-shadow 60ms ease;
+  }
+
+  :where(button:active:not(:disabled)) {
+    translate: 3px 3px;
+    box-shadow: 0 0 0 currentColor;
+  }
+
   button:disabled {
     background-color: color-mix(in oklab, currentColor 15%, transparent);
     border-color: color-mix(in oklab, currentColor 15%, transparent);
+    box-shadow: none;
     cursor: not-allowed;
-  }
-
-  button:active {
-    transform: translate(1px, 1px);
   }
 
   summary {
