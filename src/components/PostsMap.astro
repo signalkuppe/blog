@@ -299,7 +299,7 @@ const markers = await Promise.all(
            marker images don't survive bundling, circles need no assets */
         L.featureGroup(
           markers.map((marker) => {
-            return L.circleMarker([marker.lat, marker.lon], {
+            const dot = L.circleMarker([marker.lat, marker.lon], {
               // colors are only the fallback: the .posts-map-marker CSS
               // rule recolors stroke and fill from the theme tokens
               className: "posts-map-marker",
@@ -315,6 +315,20 @@ const markers = await Promise.all(
               autoPanPaddingTopLeft: [48, 48],
               autoPanPaddingBottomRight: [8, 8],
             });
+            // native tooltip with the post title on hover (desktop only:
+            // touch screens never show it). An SVG <title> child, since
+            // Leaflet's title option exists only for icon markers
+            dot.on("add", () => {
+              const path = dot.getElement();
+              if (!path || path.querySelector("title")) return;
+              const title = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "title",
+              );
+              title.textContent = marker.title;
+              path.append(title);
+            });
+            return dot;
           }),
         ).addTo(map);
         // fixed view on the Alps instead of fitting the markers: a single
