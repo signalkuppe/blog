@@ -57,6 +57,15 @@ let headDescription = currentCategory
 
 const isHome = !currentCategory && page.currentPage === 1;
 
+// outings per category for the aside menu (a post's first category counts)
+const allPosts = await getCollection("posts");
+const categoryCounts = Object.fromEntries(
+  categories.map((c) => [
+    c.slug,
+    allPosts.filter((p) => p.data.category[0] === c.title).length,
+  ]),
+);
+
 const postsCountLabel = `${page.total} ${page.total === 1 ? "uscita" : "uscite"}${
   currentCategory ? ` in ${currentCategory.title}` : ""
 }`;
@@ -104,7 +113,14 @@ const postsCountLabel = `${page.total} ${page.total === 1 ? "uscita" : "uscite"}
                 currentCategory?.slug === c.slug ? "page" : undefined
               }
             >
-              {c.title}
+              <span class="category-marker" aria-hidden="true">
+                {currentCategory?.slug === c.slug ? "●" : "→"}
+              </span>
+              <span class="category-name">{c.title}</span>
+              <span class="category-count">
+                {categoryCounts[c.slug]}
+                <span class="visually-hidden"> uscite</span>
+              </span>
             </a>
           </li>
         ))
@@ -157,8 +173,41 @@ const postsCountLabel = `${page.total} ${page.total === 1 ? "uscita" : "uscite"}
     gap: 1rem;
   }
 
+  /* menu affordance: a marker that nudges on hover, the outing count
+     pushed to the right in the subtle color, the current one in bold
+     with a dot */
+  ul.categories a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .category-marker {
+    color: var(--color-subtle);
+    transition: translate 150ms ease;
+  }
+
+  ul.categories a:hover .category-marker {
+    translate: 3px 0;
+  }
+
+  .category-count {
+    margin-left: auto;
+    padding-left: 1rem;
+    font-size: 0.8rem;
+    color: var(--color-subtle);
+  }
+
   ul.categories li a[aria-current="page"] {
     font-weight: 800;
+  }
+
+  ul.categories li a[aria-current="page"] .category-marker {
+    color: inherit;
+  }
+
+  ul.categories li a[aria-current="page"]:hover .category-marker {
+    translate: none;
   }
 
   .pager {
@@ -189,6 +238,12 @@ const postsCountLabel = `${page.total} ${page.total === 1 ? "uscita" : "uscite"}
     ul.categories {
       flex-direction: row;
       flex-wrap: wrap;
+      column-gap: 1.5rem;
+    }
+
+    .category-count {
+      margin-left: 0;
+      padding-left: 0;
     }
 
     .pager {

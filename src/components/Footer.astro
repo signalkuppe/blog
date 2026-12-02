@@ -6,40 +6,41 @@ import {
   stravaUrl,
   paypalDonateUrl,
 } from "../constants";
+import GithubIcon from "../assets/icons/Github.svg";
+import InstagramIcon from "../assets/icons/Instagram.svg";
+import StravaIcon from "../assets/icons/Strava.svg";
 
-const url = Astro.url.pathname;
+const social = [
+  { url: githubUrl, label: "Github", Icon: GithubIcon },
+  { url: instagramUrl, label: "Instagram", Icon: InstagramIcon },
+  { url: stravaUrl, label: "Strava", Icon: StravaIcon },
+];
 ---
 
-<nav aria-labelledby="footer-links">
-  <h2 class="visually-hidden">Link utili</h2>
-  <ul role="list">
-    <li><a href="/privacy/">Privacy policy</a></li>
+<nav aria-labelledby="footer-links-title">
+  <h2 id="footer-links-title" class="visually-hidden">Link utili</h2>
+  <!-- same uppercase bold as the header links, so it reads as navigation -->
+  <ul role="list" class="footer-links">
+    <li><a href="/privacy/">Privacy</a></li>
     <li>
       <button type="button" command="show-modal" commandfor="paypal-dialog"
         >Sostieni il sito</button
       >
     </li>
-    <li>
-      <a href={newsletterUrl}> Newsletter </a>
-    </li>
-    <li>
-      <a href={githubUrl} aria-current={url === githubUrl ? "page" : false}>
-        Github
-      </a>
-    </li>
-    <li>
-      <a
-        href={instagramUrl}
-        aria-current={url === instagramUrl ? "page" : false}
-      >
-        Instagram
-      </a>
-    </li>
-    <li>
-      <a href={stravaUrl} aria-current={url === stravaUrl ? "page" : false}>
-        Strava
-      </a>
-    </li>
+    <li><a href={newsletterUrl}>Newsletter</a></li>
+  </ul>
+  <!-- brand marks (Simple Icons, CC0), sized like the header icons -->
+  <ul role="list" class="footer-social">
+    {
+      social.map(({ url, label, Icon }) => (
+        <li>
+          <a href={url} class="social-link">
+            <span class="visually-hidden">{label}</span>
+            <Icon aria-hidden="true" />
+          </a>
+        </li>
+      ))
+    }
   </ul>
 </nav>
 <dialog id="paypal-dialog">
@@ -79,35 +80,66 @@ const url = Astro.url.pathname;
 </dialog>
 
 <style>
+  /* thin rule (border color at low contrast) separating the footer from
+     the content; links left, social icons right */
   nav {
-    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid color-mix(in oklab, currentColor 20%, transparent);
   }
+
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem;
+    align-items: center;
     padding: 0;
     margin: 0;
     list-style: none;
-    font-size: 0.85rem;
-    @container (width < 50rem) {
-      flex-direction: column;
-      gap: 1rem;
-    }
   }
 
-  a {
-    padding: 0.5rem 0.5rem;
+  .footer-links {
+    gap: 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .footer-links a {
+    padding: 0.5rem;
     margin-left: -0.5rem;
     text-decoration: none;
   }
 
-  button[command="show-modal"] {
+  .footer-links button[command="show-modal"] {
     all: unset;
     cursor: pointer;
   }
-  button[command="show-modal"]:hover {
+
+  .footer-links button[command="show-modal"]:hover {
     color: var(--color-subtle);
+  }
+
+  .footer-social {
+    gap: 0.25rem;
+  }
+
+  .social-link {
+    display: inline-flex;
+    padding: 0.5rem;
+    color: inherit;
+  }
+
+  .social-link:hover {
+    color: var(--color-subtle);
+  }
+
+  .social-link svg {
+    width: 1.1rem;
+    height: 1.1rem;
   }
 
   dialog {
