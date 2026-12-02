@@ -30,12 +30,12 @@
       color-mix(in oklab, var(--color-bg), black 2.5%),
       color-mix(in oklab, var(--color-bg), black 10%)
     );
-    /* light: the old blue, so a second series stays distinct from the
-       rust line (orange was too close to it) */
-    --color-weather-graph-alt-line: light-dark(#1082e8, orange);
+    /* light: deep teal, the complement of the rust line, so a second series
+       stays distinct (orange was too close to rust) */
+    --color-weather-graph-alt-line: light-dark(#2c6e73, orange);
     /* text colors: each variant keeps the hue and is tuned to ≥4.5:1 (WCAG
        AA) on both the page and the card background of its theme */
-    --color-weather-min-value: light-dark(#0b62ad, #1688ef);
+    --color-weather-min-value: light-dark(#2c6e73, #1688ef);
     --color-weather-max-value: light-dark(#c40000, #ff3636);
     --color-weather-alt-value: light-dark(#aa00b2, #f300ff);
     --color-weather-alt-value-2: light-dark(#077012, #00ff00);
