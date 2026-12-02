@@ -15,6 +15,10 @@ export const paypalDonateUrl =
 // Layout.astro, written by the Footer theme select).
 export const THEME_STORAGE_KEY = "theme";
 
+// localStorage key for the visitor's button-sounds choice ("on" / "off"),
+// toggled from the header (see ButtonSounds.astro).
+export const SOUND_STORAGE_KEY = "sounds";
+
 export const WEATHER_CONSTANTS = {
   TEMPERATURE_UNIT: "°C",
   HUMIDITY_UNIT: "%",

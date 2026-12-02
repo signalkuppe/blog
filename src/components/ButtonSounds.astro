@@ -7,6 +7,7 @@
 
 <script>
   import { load, press, release, setPath } from "button-sounds";
+  import { SOUND_STORAGE_KEY } from "../constants";
 
   const BUTTON_SOUND = "hi75-soft";
   // pressing the toggle turns dark mode on (aria-pressed="true")
@@ -17,14 +18,22 @@
 
   setPath("/sounds");
 
-  // reduced motion doubles as "keep the page quiet"; checked on every
-  // press so changing the OS setting applies without a reload
-  const quiet = () =>
-    matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The header toggle's saved choice wins; without one, reduced motion
+  // doubles as "keep the page quiet". Checked on every press so changing
+  // the OS setting applies without a reload
+  const enabled = () => {
+    const saved = localStorage.getItem(SOUND_STORAGE_KEY);
+    if (saved === "on" || saved === "off") return saved === "on";
+    return !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  };
+  const quiet = () => !enabled();
 
+  // the sound toggle handles its own feedback (see below)
   const buttonOf = (event: Event) =>
     event.target instanceof Element
-      ? event.target.closest<HTMLButtonElement>("button:not(:disabled)")
+      ? event.target.closest<HTMLButtonElement>(
+          "button:not(:disabled):not([data-sound-toggle])",
+        )
       : null;
 
   const isToggle = (button: HTMLButtonElement) =>
@@ -80,4 +89,27 @@
       { once: true },
     );
   });
+
+  // ── Sounds on/off toggle (header) ─────────────────────────────────────
+  // aria-pressed = sounds on. Turning them on plays a click as
+  // confirmation; turning them off stays silent
+  const toggle = document.querySelector<HTMLButtonElement>(
+    "[data-sound-toggle]",
+  );
+  if (toggle) {
+    toggle.setAttribute("aria-pressed", String(enabled()));
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => {
+      const on = !enabled();
+      localStorage.setItem(SOUND_STORAGE_KEY, on ? "on" : "off");
+      toggle.setAttribute("aria-pressed", String(on));
+      if (on) {
+        press(BUTTON_SOUND, { volume: VOLUME, playbackRate: rate() });
+        setTimeout(
+          () => release(BUTTON_SOUND, { volume: VOLUME, playbackRate: rate() }),
+          90,
+        );
+      }
+    });
+  }
 </script>
