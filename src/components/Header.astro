@@ -2,6 +2,7 @@
 import { siteTitle, THEME_STORAGE_KEY, SOUND_STORAGE_KEY } from "../constants";
 import SearchIcon from "../assets/icons/Search.svg";
 import HamburgerIcon from "../assets/icons/Hamburger.svg";
+import RssIcon from "../assets/icons/Rss.svg";
 import CloseButton from "./CloseButton.astro";
 ---
 
@@ -141,6 +142,10 @@ import CloseButton from "./CloseButton.astro";
           <span class="visually-hidden">Cerca un’uscita</span>
           <SearchIcon aria-hidden="true" />
         </button>
+        <a href="/rss.xml" class="icon-button">
+          <span class="visually-hidden">Feed RSS</span>
+          <RssIcon aria-hidden="true" />
+        </a>
         <button
           type="button"
           popovertarget="menu-popover"
