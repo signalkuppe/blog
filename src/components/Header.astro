@@ -25,9 +25,10 @@ import CloseButton from "./CloseButton.astro";
     <div class="header-right">
       <!-- Theme toggle (aria-pressed = dark): a plain button announces
            name + state in every screen reader. The icon shows the active
-           theme and morphs between the two: the sun's rays pop out, its
-           core swells into a disc and a cutout slides in to carve the
-           crescent. JS-only control, hidden until the script binds it. -->
+           theme and morphs between the two (outline, like the other
+           header icons): the sun's rays retract and its core shrinks away
+           while the moon swings in, and back. JS-only control, hidden
+           until the script binds it. -->
       <button
         type="button"
         class="icon-button theme-toggle"
@@ -36,32 +37,33 @@ import CloseButton from "./CloseButton.astro";
         data-theme-toggle
       >
         <span class="visually-hidden">Tema scuro</span>
-        <svg class="theme-icon" aria-hidden="true" viewBox="0 0 24 24">
-          <mask id="theme-icon-cutout">
-            <rect x="-4" y="-4" width="32" height="32" fill="white"></rect>
-            <circle class="cutout" cx="17" cy="7" r="6.5" fill="black"></circle>
-          </mask>
-          <circle
-            class="core"
-            cx="12"
-            cy="12"
-            fill="currentColor"
-            mask="url(#theme-icon-cutout)"></circle>
-          <g
-            class="rays"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-          >
-            <path style="--i: 0" d="M12 2v2"></path>
-            <path style="--i: 1" d="m19.07 4.93-1.41 1.41"></path>
-            <path style="--i: 2" d="M20 12h2"></path>
-            <path style="--i: 3" d="m17.66 17.66 1.41 1.41"></path>
-            <path style="--i: 4" d="M12 20v2"></path>
-            <path style="--i: 5" d="m6.34 17.66-1.41 1.41"></path>
-            <path style="--i: 6" d="M2 12h2"></path>
-            <path style="--i: 7" d="m4.93 4.93 1.41 1.41"></path>
+        <svg
+          class="theme-icon"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <g class="sun">
+            <circle class="core" cx="12" cy="12" r="4"></circle>
+            <g class="rays">
+              <path style="--i: 0" d="M12 2v2"></path>
+              <path style="--i: 1" d="m19.07 4.93-1.41 1.41"></path>
+              <path style="--i: 2" d="M20 12h2"></path>
+              <path style="--i: 3" d="m17.66 17.66 1.41 1.41"></path>
+              <path style="--i: 4" d="M12 20v2"></path>
+              <path style="--i: 5" d="m6.34 17.66-1.41 1.41"></path>
+              <path style="--i: 6" d="M2 12h2"></path>
+              <path style="--i: 7" d="m4.93 4.93 1.41 1.41"></path>
+            </g>
           </g>
+          <path
+            class="moon"
+            d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+          ></path>
         </svg>
       </button>
 
@@ -331,30 +333,23 @@ import CloseButton from "./CloseButton.astro";
     overflow: hidden;
   }
 
-  .header-right {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
+  /* all header icons on one even rhythm: same button padding, same gap,
+     whether they sit in .header-right or .header-actions */
+  .header-right,
   .header-actions {
     display: flex;
     align-items: center;
+    gap: 0.25rem;
   }
 
-  /* Theme icon: sun (light) ↔ moon (dark). Each state is a set of
-     transforms on the same shapes, so CSS transitions do the morph */
-  .theme-icon {
-    overflow: visible;
-  }
-
-  .theme-icon .core {
-    r: 4.5px;
-  }
-
-  .theme-icon .cutout {
-    /* parked outside the core in light mode */
-    translate: 8px -8px;
+  /* Theme icon: sun (light) ↔ moon (dark), both outline. Each state is
+     a set of transforms on the same shapes, so CSS transitions do the
+     morph */
+  .theme-icon .sun,
+  .theme-icon .rays path,
+  .theme-icon .moon {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
   }
 
   .theme-icon .rays path {
@@ -362,56 +357,53 @@ import CloseButton from "./CloseButton.astro";
     transform-origin: center;
   }
 
-  .theme-toggle[aria-pressed="true"] .theme-icon {
-    rotate: 40deg;
+  .theme-icon .moon {
+    opacity: 0;
+    scale: 0.4;
+    rotate: -90deg;
   }
 
-  .theme-toggle[aria-pressed="true"] .theme-icon .core {
-    r: 9px;
-  }
-
-  .theme-toggle[aria-pressed="true"] .theme-icon .cutout {
-    translate: 0 0;
+  .theme-toggle[aria-pressed="true"] .theme-icon .sun {
+    opacity: 0;
+    scale: 0.4;
+    rotate: 90deg;
   }
 
   .theme-toggle[aria-pressed="true"] .theme-icon .rays path {
     scale: 0;
-    opacity: 0;
+  }
+
+  .theme-toggle[aria-pressed="true"] .theme-icon .moon {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
   }
 
   /* Transitions only after the script has painted the restored state
      (.is-ready, added one frame later): otherwise the icon would morph
-     on every page load in dark mode. To dark: rays retract all at once,
-     then the disc grows and the crescent is carved. To light: the
-     crescent opens up, then the rays pop back one after another */
+     on every page load in dark mode. To dark: the rays retract, then the
+     sun shrinks away as the moon swings in. To light: the moon swings
+     out, the sun grows back and its rays pop out one after another */
   @media (prefers-reduced-motion: no-preference) {
-    .theme-toggle.is-ready .theme-icon {
-      transition: rotate 450ms cubic-bezier(0.3, 1.4, 0.5, 1);
-    }
-
-    .theme-toggle.is-ready .theme-icon .core {
-      transition: r 300ms ease 100ms;
-    }
-
-    .theme-toggle.is-ready .theme-icon .cutout {
-      transition: translate 300ms ease 100ms;
+    .theme-toggle.is-ready .theme-icon .sun,
+    .theme-toggle.is-ready .theme-icon .moon {
+      transition:
+        opacity 250ms ease 100ms,
+        scale 350ms cubic-bezier(0.3, 1.4, 0.5, 1) 100ms,
+        rotate 350ms cubic-bezier(0.3, 1.4, 0.5, 1) 100ms;
     }
 
     .theme-toggle.is-ready .theme-icon .rays path {
-      transition:
-        scale 150ms ease,
-        opacity 150ms ease;
+      transition: scale 150ms ease;
     }
 
-    .theme-toggle.is-ready[aria-pressed="false"] .theme-icon .core,
-    .theme-toggle.is-ready[aria-pressed="false"] .theme-icon .cutout {
+    .theme-toggle.is-ready[aria-pressed="false"] .theme-icon .sun,
+    .theme-toggle.is-ready[aria-pressed="false"] .theme-icon .moon {
       transition-delay: 0ms;
     }
 
     .theme-toggle.is-ready[aria-pressed="false"] .theme-icon .rays path {
-      transition:
-        scale 250ms cubic-bezier(0.3, 1.6, 0.5, 1),
-        opacity 100ms ease;
+      transition: scale 250ms cubic-bezier(0.3, 1.6, 0.5, 1);
       transition-delay: calc(200ms + var(--i) * 40ms);
     }
   }
@@ -429,8 +421,8 @@ import CloseButton from "./CloseButton.astro";
   }
 
   .icon-button svg {
-    width: 1.4rem;
-    height: 1.4rem;
+    width: 1.2rem;
+    height: 1.2rem;
   }
 
   /* Sound toggle: the waves shrink toward the speaker and fade, then the
