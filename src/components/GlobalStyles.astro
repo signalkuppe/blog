@@ -3,13 +3,22 @@
 
   :root {
     color-scheme: light dark;
-    --color-bg: light-dark(#f8f9fa, #1e1e1e);
-    --color-text: light-dark(#2c3e50, #cbd5e1);
+    /* light ("carta"): topographic-map paper, brown ink, rust link hover.
+       The thin mono face washed out in the old cool slate-on-white.
+       Every text pair is ≥4.5:1 (WCAG AA), footer band included */
+    --color-bg: light-dark(#f3ecdc, #1e1e1e);
+    --color-text: light-dark(#2b2118, #cbd5e1);
+    /* light: a fixed warm grey (5.4:1 on the bg) rather than the text
+       lightened, which faded too much */
     --color-subtle: light-dark(
-      color-mix(in oklab, currentColor, white 25%),
+      #6b5d4f,
       color-mix(in oklab, currentColor, black 25%)
     );
-    --color-buttons: light-dark(#e9ecef, #2c2c2c);
+    /* link hover: rust in light, the subtle grey in dark as before */
+    --color-link-hover: light-dark(#a03a0d, var(--color-subtle));
+    --color-buttons: light-dark(#e8dfca, #2c2c2c);
+    /* the footer band under the mountain profile, a step off the page bg */
+    --color-footer-bg: light-dark(#e4d9c2, #262626);
     --color-input-bg: light-dark(#fff, #2c2c2c);
     /* fixed, not light-dark(): the map tiles stay light in dark mode */
     --color-map-marker: #2c3e50;
@@ -23,10 +32,10 @@
     --color-weather-graph-alt-line: orange;
     /* text colors: each variant keeps the hue and is tuned to ≥4.5:1 (WCAG
        AA) on both the page and the card background of its theme */
-    --color-weather-min-value: light-dark(#0e6ec4, #1688ef);
-    --color-weather-max-value: light-dark(#de0000, #ff3636);
-    --color-weather-alt-value: light-dark(#c000c9, #f300ff);
-    --color-weather-alt-value-2: light-dark(#097f14, #00ff00);
+    --color-weather-min-value: light-dark(#0b62ad, #1688ef);
+    --color-weather-max-value: light-dark(#c40000, #ff3636);
+    --color-weather-alt-value: light-dark(#aa00b2, #f300ff);
+    --color-weather-alt-value-2: light-dark(#077012, #00ff00);
     --color-weather-pie-1: #36a2eb;
     --color-weather-pie-2: #ff6384;
     --color-weather-pie-3: #ff9f40;
@@ -80,7 +89,7 @@
   }
 
   a:hover {
-    color: var(--color-subtle);
+    color: var(--color-link-hover);
   }
 
   input,

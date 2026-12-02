@@ -149,7 +149,42 @@ const hasAside = Astro.slots.has("aside");
     }
   }
 
+  /* a band in a slightly different tone, topped by a mountain profile,
+     bleeding to the viewport edges: the ::before is 100vw wide (body
+     clips the horizontal overflow) and runs down to the page bottom,
+     through the container's padding */
   footer {
-    padding: 6rem 0;
+    /* grows with the width, so the peaks keep their slope */
+    --ridge-height: clamp(4rem, 17vw, 12rem);
+    position: relative;
+    isolation: isolate;
+    margin-top: 2rem;
+    padding: calc(var(--ridge-height) + 3rem) 0 2rem;
+  }
+
+  footer::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    bottom: -2rem;
+    left: calc(50% - 50vw);
+    width: 100vw;
+    background: var(--color-footer-bg);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 120V92L56 66L84 76L108.2 82L149.3 56L186.6 42L220.2 56L251.9 42L298.6 26L345.3 52L382.6 69L429.2 84L481.5 102L513.2 84L544.9 70L578.5 82L612.1 76L649.5 68L686.8 80L718.5 58L746.5 46L774.5 36L806.2 24L849.1 6L886.5 24L923.8 42L961.1 58L989.1 52L1026.4 44L1073.1 66L1119.8 86L1166.4 102L1200 94V120Z'/%3E%3C/svg%3E")
+        top / 100% var(--ridge-height) no-repeat,
+      linear-gradient(black, black) bottom / 100%
+        calc(100% - var(--ridge-height) * 0.88) no-repeat;
+  }
+
+  :global(body) {
+    overflow-x: clip;
+  }
+
+  @media (orientation: portrait) {
+    footer::before {
+      bottom: -1.5rem;
+    }
   }
 </style>

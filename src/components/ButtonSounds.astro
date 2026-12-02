@@ -90,22 +90,26 @@
     );
   });
 
-  // ── Sounds on/off toggle (header) ─────────────────────────────────────
+  // ── Sounds on/off toggles (header on wide screens, footer on phones) ──
   // aria-pressed = sounds on. Turning them on plays a click as
-  // confirmation; turning them off stays silent
-  const toggle = document.querySelector<HTMLButtonElement>(
+  // confirmation; turning them off stays silent. Every copy is kept in sync
+  const toggles = document.querySelectorAll<HTMLButtonElement>(
     "[data-sound-toggle]",
   );
-  if (toggle) {
-    // state and visibility are restored pre-paint by Header.astro's
-    // inline script; repeated here in case that markup ever changes
-    toggle.setAttribute("aria-pressed", String(enabled()));
+  const sync = () =>
+    toggles.forEach((toggle) =>
+      toggle.setAttribute("aria-pressed", String(enabled())),
+    );
+  // state and visibility are restored pre-paint by SoundToggle.astro's
+  // inline script; repeated here in case that markup ever changes
+  sync();
+  toggles.forEach((toggle) => {
     toggle.hidden = false;
     toggle.classList.add("is-ready");
     toggle.addEventListener("click", () => {
       const on = !enabled();
       localStorage.setItem(SOUND_STORAGE_KEY, on ? "on" : "off");
-      toggle.setAttribute("aria-pressed", String(on));
+      sync();
       if (on) {
         press(BUTTON_SOUND, { volume: VOLUME, playbackRate: rate() });
         setTimeout(
@@ -114,5 +118,5 @@
         );
       }
     });
-  }
+  });
 </script>

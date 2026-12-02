@@ -5,44 +5,64 @@ import {
   instagramUrl,
   stravaUrl,
   paypalDonateUrl,
+  siteTitle,
+  siteSlogan,
 } from "../constants";
 import GithubIcon from "../assets/icons/Github.svg";
 import InstagramIcon from "../assets/icons/Instagram.svg";
 import StravaIcon from "../assets/icons/Strava.svg";
+import RssIcon from "../assets/icons/Rss.svg";
+import SoundToggle from "./SoundToggle.astro";
 
 const social = [
   { url: githubUrl, label: "Github", Icon: GithubIcon },
   { url: instagramUrl, label: "Instagram", Icon: InstagramIcon },
   { url: stravaUrl, label: "Strava", Icon: StravaIcon },
 ];
+
+const year = new Date().getFullYear();
 ---
 
-<nav aria-labelledby="footer-links-title">
-  <h2 id="footer-links-title" class="visually-hidden">Link utili</h2>
-  <!-- same uppercase bold as the header links, so it reads as navigation -->
-  <ul role="list" class="footer-links">
-    <li><a href="/privacy/">Privacy</a></li>
-    <li>
-      <button type="button" command="show-modal" commandfor="paypal-dialog"
-        >Sostieni il sito</button
-      >
-    </li>
-    <li><a href={newsletterUrl}>Newsletter</a></li>
-  </ul>
-  <!-- brand marks (Simple Icons, CC0), sized like the header icons -->
-  <ul role="list" class="footer-social">
-    {
-      social.map(({ url, label, Icon }) => (
-        <li>
-          <a href={url} class="social-link">
-            <span class="visually-hidden">{label}</span>
-            <Icon aria-hidden="true" />
-          </a>
-        </li>
-      ))
-    }
-  </ul>
-</nav>
+<div class="footer">
+  <div class="footer-brand">
+    <a href="/" class="footer-title">{siteTitle}</a>
+    <p>{siteSlogan}</p>
+    <p class="footer-copy">© {year} Matteo Leoni</p>
+  </div>
+  <!-- two labelled columns, like a sitemap: reads as navigation at a glance -->
+  <nav aria-labelledby="footer-site-title">
+    <h2 id="footer-site-title">Il sito</h2>
+    <ul role="list">
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href={newsletterUrl}>Newsletter</a></li>
+      <li>
+        <button type="button" command="show-modal" commandfor="paypal-dialog"
+          >Sostieni il sito</button
+        >
+      </li>
+      <!-- in the header on wide screens -->
+      <li class="phone-only"><SoundToggle showLabel /></li>
+    </ul>
+  </nav>
+  <nav aria-labelledby="footer-social-title">
+    <h2 id="footer-social-title">Seguimi</h2>
+    <ul role="list">
+      {
+        social.map(({ url, label, Icon }) => (
+          <li>
+            <a href={url}>
+              <Icon aria-hidden="true" />
+              {label}
+            </a>
+          </li>
+        ))
+      }
+      <li class="phone-only">
+        <a href="/rss.xml"><RssIcon aria-hidden="true" />Feed RSS</a>
+      </li>
+    </ul>
+  </nav>
+</div>
 <dialog id="paypal-dialog">
   <p>
     Il tuo supporto aiuta a mantenere questo sito online, senza pubblicità e
@@ -80,66 +100,91 @@ const social = [
 </dialog>
 
 <style>
-  /* thin rule (border color at low contrast) separating the footer from
-     the content; links left, social icons right */
-  nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding-top: 2rem;
-    border-top: 1px solid color-mix(in oklab, currentColor 20%, transparent);
+  /* brand on the left, two link columns on the right; whitespace only,
+     no rules or backgrounds (flat design) */
+  .footer {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    column-gap: 5rem;
+    row-gap: 3rem;
+    align-items: start;
+  }
+
+  .footer-title {
+    font-weight: 900;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .footer-brand p {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+  }
+
+  .footer-brand .footer-copy {
+    margin-top: 1.5rem;
+    color: var(--color-subtle);
+  }
+
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-subtle);
   }
 
   ul {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-direction: column;
+    gap: 0.75rem;
     padding: 0;
     margin: 0;
     list-style: none;
-  }
-
-  .footer-links {
-    gap: 1.5rem;
     font-size: 0.875rem;
-    font-weight: 800;
-    text-transform: uppercase;
+    white-space: nowrap;
   }
 
-  .footer-links a {
-    padding: 0.5rem;
-    margin-left: -0.5rem;
+  ul a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
     text-decoration: none;
   }
 
-  .footer-links button[command="show-modal"] {
+  ul a:hover,
+  ul button:hover {
+    color: var(--color-subtle);
+  }
+
+  ul svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  ul button[command="show-modal"] {
     all: unset;
     cursor: pointer;
   }
 
-  .footer-links button[command="show-modal"]:hover {
-    color: var(--color-subtle);
+  /* sounds and RSS live in the header on wide screens */
+  .phone-only {
+    display: none;
   }
 
-  .footer-social {
-    gap: 0.25rem;
-  }
+  @media (orientation: portrait) {
+    .phone-only {
+      display: list-item;
+    }
 
-  .social-link {
-    display: inline-flex;
-    padding: 0.5rem;
-    color: inherit;
-  }
+    .footer {
+      grid-template-columns: 1fr 1fr;
+    }
 
-  .social-link:hover {
-    color: var(--color-subtle);
-  }
-
-  .social-link svg {
-    width: 1.1rem;
-    height: 1.1rem;
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
   }
 
   dialog {
