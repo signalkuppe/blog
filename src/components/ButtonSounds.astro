@@ -97,8 +97,11 @@
     "[data-sound-toggle]",
   );
   if (toggle) {
+    // state and visibility are restored pre-paint by Header.astro's
+    // inline script; repeated here in case that markup ever changes
     toggle.setAttribute("aria-pressed", String(enabled()));
     toggle.hidden = false;
+    toggle.classList.add("is-ready");
     toggle.addEventListener("click", () => {
       const on = !enabled();
       localStorage.setItem(SOUND_STORAGE_KEY, on ? "on" : "off");

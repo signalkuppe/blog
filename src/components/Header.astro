@@ -1,5 +1,5 @@
 ---
-import { siteTitle } from "../constants";
+import { siteTitle, THEME_STORAGE_KEY, SOUND_STORAGE_KEY } from "../constants";
 import SearchIcon from "../assets/icons/Search.svg";
 import HamburgerIcon from "../assets/icons/Hamburger.svg";
 import CloseButton from "./CloseButton.astro";
@@ -97,6 +97,36 @@ import CloseButton from "./CloseButton.astro";
           <path class="cross" pathLength="1" d="M16 9l6 6"></path>
         </svg>
       </button>
+
+      <!-- Restore both toggles' state and reveal them right here, while
+           the page is still parsing: done later by the bundled scripts
+           (deferred modules) they would pop in after first paint and shift
+           the other icons. Same rules as ButtonSounds.astro and the theme
+           script below, which then bind the clicks -->
+      <script is:inline define:vars={{ THEME_STORAGE_KEY, SOUND_STORAGE_KEY }}>
+        (() => {
+          const reveal = (selector, pressed) => {
+            const button = document.querySelector(selector);
+            if (!button) return;
+            button.setAttribute("aria-pressed", String(pressed));
+            button.hidden = false;
+          };
+          const theme = localStorage.getItem(THEME_STORAGE_KEY);
+          reveal(
+            "[data-theme-toggle]",
+            theme === "dark" ||
+              (theme !== "light" &&
+                matchMedia("(prefers-color-scheme: dark)").matches),
+          );
+          const sounds = localStorage.getItem(SOUND_STORAGE_KEY);
+          reveal(
+            "[data-sound-toggle]",
+            sounds === "on" ||
+              (sounds !== "off" &&
+                !matchMedia("(prefers-reduced-motion: reduce)").matches),
+          );
+        })();
+      </script>
 
       <!-- Search lives behind its icon at every size; the menu collapses
            behind the hamburger only on small screens. Open/close is the
@@ -430,16 +460,22 @@ import CloseButton from "./CloseButton.astro";
   .sound-toggle .wave {
     transform-box: view-box;
     transform-origin: 11px 12px;
-    transition:
-      opacity 150ms ease,
-      transform 200ms ease;
-  }
-  .sound-toggle .wave-2 {
-    transition-delay: 50ms;
   }
   .sound-toggle .cross {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
+  }
+  /* animated only once bound (.is-ready): a restored "muted" state must
+     not play the mute animation on page load */
+  .sound-toggle.is-ready .wave {
+    transition:
+      opacity 150ms ease,
+      transform 200ms ease;
+  }
+  .sound-toggle.is-ready .wave-2 {
+    transition-delay: 50ms;
+  }
+  .sound-toggle.is-ready .cross {
     transition: stroke-dashoffset 150ms ease;
   }
   .sound-toggle[aria-pressed="false"] .wave {
