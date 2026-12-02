@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 import { getImage } from "astro:assets";
 import leafletCssUrl from "leaflet/dist/leaflet.css?url";
-import { mapTilesUrl } from "../constants";
+import { mapTiles } from "../constants";
 import MapPinIcon from "../assets/icons/MapPin.svg";
 import CloseButton from "./CloseButton.astro";
 
@@ -53,7 +53,8 @@ const markers = await Promise.all(
   <CloseButton dialog="posts-map-dialog" />
   <div
     class="posts-map-canvas"
-    data-tiles={mapTilesUrl}
+    data-tiles={mapTiles.url}
+    data-tile-options={JSON.stringify(mapTiles.options)}
     data-leaflet-css={leafletCssUrl}
   >
   </div>
@@ -277,7 +278,10 @@ const markers = await Promise.all(
         // finishes laying out requests tiles for a smaller region
         requestAnimationFrame(() => map?.invalidateSize());
 
-        const tiles = L.tileLayer(canvas.dataset.tiles!);
+        const tiles = L.tileLayer(
+          canvas.dataset.tiles!,
+          JSON.parse(canvas.dataset.tileOptions!),
+        );
         // Leaflet never retries failed tiles (throttling, flaky network),
         // leaving gray squares: retry each failed tile once
         tiles.on("tileerror", (event: any) => {

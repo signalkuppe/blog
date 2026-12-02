@@ -64,7 +64,21 @@ export const categories = [
 
 export const thunderforestApiKey = "f890f7037bd243ee9602a36c56fc6dc2";
 
-export const mapTilesUrl = `https://tile.thunderforest.com/outdoors/{z}/{x}/{y}.png?apikey=${thunderforestApiKey}`;
+/* Basemap: Mapbox Outdoors (same style as the weathermaps project) as
+   512px raster tiles for Leaflet, @2x on retina screens. The public pk.
+   token comes from PUBLIC_MAPBOX_TOKEN (.env, never committed: the repo
+   is public); without it the maps fall back to Thunderforest Outdoors. */
+const mapboxToken = import.meta.env.PUBLIC_MAPBOX_TOKEN;
+
+export const mapTiles = mapboxToken
+  ? {
+      url: `https://api.mapbox.com/styles/v1/mapbox/outdoors-v12/tiles/512/{z}/{x}/{y}{r}?access_token=${mapboxToken}`,
+      options: { tileSize: 512, zoomOffset: -1, minZoom: 1, maxZoom: 20 },
+    }
+  : {
+      url: `https://tile.thunderforest.com/outdoors/{z}/{x}/{y}.png?apikey=${thunderforestApiKey}`,
+      options: {},
+    };
 
 export const newsletterUrl =
   "https://signalkuppe.us17.list-manage.com/subscribe?u=c87438aa22d9c1bffb8b5e482&id=b177d839f1";

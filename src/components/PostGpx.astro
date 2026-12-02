@@ -1,6 +1,6 @@
 ---
 import leafletCssUrl from "leaflet/dist/leaflet.css?url";
-import { mapTilesUrl } from "../constants";
+import { mapTiles } from "../constants";
 import CloseButton from "./CloseButton.astro";
 
 interface Props {
@@ -62,7 +62,8 @@ const gpxUrl = `/gpx/${track.src}`;
     <div
       class="post-map-canvas"
       data-gpx={gpxUrl}
-      data-tiles={mapTilesUrl}
+      data-tiles={mapTiles.url}
+      data-tile-options={JSON.stringify(mapTiles.options)}
       data-leaflet-css={leafletCssUrl}
     >
     </div>
@@ -231,7 +232,10 @@ const gpxUrl = `/gpx/${track.src}`;
         // finishes laying out requests tiles for a smaller region
         requestAnimationFrame(() => map?.invalidateSize());
 
-        const tiles = L.tileLayer(canvas.dataset.tiles!);
+        const tiles = L.tileLayer(
+          canvas.dataset.tiles!,
+          JSON.parse(canvas.dataset.tileOptions!),
+        );
         // Leaflet never retries failed tiles (throttling, flaky network),
         // leaving gray squares: retry each failed tile once
         tiles.on("tileerror", (event: any) => {

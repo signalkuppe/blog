@@ -20,6 +20,8 @@ There are no tests and no lint script. A full build is slow the first time (Shar
 
 The SSR pages need env vars locally: `SIGNALKUPPE_WEBSITE_WEATHERLINK_APIKEY` and `SIGNALKUPPE_WEBSITE_WEATHERLINK_SECRET` (WeatherLink API, used by the meteo page).
 
+The maps (posts map, GPX tracks) use Mapbox Outdoors raster tiles; the public `pk.` token comes from `PUBLIC_MAPBOX_TOKEN` in `.env` (never committed, the repo is public). It is read at build time, so it must be set wherever the build runs; without it the maps fall back to Thunderforest.
+
 ## Architecture
 
 **Output model:** `output: "static"` with the Netlify adapter (`imageCDN: false` — images are processed by Sharp at build time, not on demand). Almost everything is prerendered; only four routes opt out with `export const prerender = false`: `/meteo-concenedo`, `/cerca` (search), `/api/meteo-concenedo`, `/api/webcam`. These run as Netlify functions.
