@@ -18,7 +18,11 @@
     --color-link-hover: light-dark(#a03a0d, var(--color-subtle));
     --color-buttons: light-dark(#e8dfca, #2c2c2c);
     /* the footer band under the mountain profile, a step off the page bg */
-    --color-footer-bg: light-dark(#e4d9c2, #262626);
+    /* light: dark enough for the landscape layers to read; the footer
+       darkens its subtle and hover text to stay ≥4.5:1 on it (Layout) */
+    /* dark: just a touch lighter than the bg (darker than the bg would
+       only raise the footer text contrast) */
+    --color-footer-bg: light-dark(#dccfb3, #232323);
     --color-input-bg: light-dark(#fff, #2c2c2c);
     /* fixed, not light-dark(): the map tiles stay light in dark mode */
     --color-map-marker: #2c3e50;
