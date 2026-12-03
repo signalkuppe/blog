@@ -107,19 +107,99 @@ const { title } = Astro.props;
     return button.closest("article")?.querySelector("canvas");
   }
 
-  function chartToPngBlob(canvas) {
-    // Paint the chart onto an opaque background so the saved/pasted image
-    // isn't transparent. The page background is resolved (light-dark() vars
-    // aren't canvas-parseable) from the computed <html> style.
+  // Chart.js is already loaded (the canvas has been drawn): this import
+  // resolves to the same module instance MeteoGraphs uses.
+  async function chartInstance(canvas) {
+    try {
+      const { Chart } = await import("chart.js");
+      return Chart.getChart(canvas);
+    } catch {
+      return undefined;
+    }
+  }
+
+  // Legend entries for the exported image. Charts that show their own
+  // Chart.js legend (2m/12m) already have it on the canvas, and the pie
+  // labels its slices with callouts: those get none. Single-series charts
+  // hide the legend on screen (the card title says it all), so the image
+  // gets one entry named after the title without the unit.
+  function legendItems(chart, title) {
+    if (!chart || chart.config.type === "pie") return [];
+    if (chart.options.plugins?.legend?.display !== false) return [];
+    const fallback = title.replace(/\s*\([^)]*\)\s*$/, "");
+    return chart.data.datasets.map((dataset) => ({
+      label: dataset.label || fallback,
+      color: dataset.borderColor || dataset.backgroundColor,
+    }));
+  }
+
+  async function chartToPngBlob(canvas) {
+    // Compose title + chart + legend on an opaque background so the
+    // saved/pasted image is self-explanatory and isn't transparent. The
+    // page background is resolved (light-dark() vars aren't
+    // canvas-parseable) from the computed <html> style.
+    const article = canvas.closest("article");
+    const heading = article?.querySelector("h3");
+    const title = heading?.textContent?.trim() ?? "";
+    const chart = await chartInstance(canvas);
+    const items = legendItems(chart, title);
+
+    const scale = canvas.width / (canvas.clientWidth || canvas.width) || 1;
+    const rootStyle = getComputedStyle(document.documentElement);
+    const bg = rootStyle.backgroundColor || "#ffffff";
+    const text = rootStyle.color || "#000000";
+    const headingStyle = heading ? getComputedStyle(heading) : rootStyle;
+    const family = headingStyle.fontFamily || "sans-serif";
+    const titleSize = (parseFloat(headingStyle.fontSize) || 14) * scale;
+    const titleFont = `${headingStyle.fontWeight || "bold"} ${titleSize}px ${family}`;
+    const legendSize = 12 * scale;
+    const legendFont = `${legendSize}px ${family}`;
+
+    const pad = 16 * scale;
+    const gap = 12 * scale;
+    const titleHeight = title ? titleSize * 1.3 + gap : 0;
+    const legendHeight = items.length ? gap + legendSize * 1.4 : 0;
+
     const out = document.createElement("canvas");
-    out.width = canvas.width;
-    out.height = canvas.height;
+    out.width = canvas.width + pad * 2;
+    out.height = canvas.height + pad * 2 + titleHeight + legendHeight;
     const ctx = out.getContext("2d");
-    const bg =
-      getComputedStyle(document.documentElement).backgroundColor || "#ffffff";
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, out.width, out.height);
-    ctx.drawImage(canvas, 0, 0);
+    ctx.fillStyle = text;
+    ctx.textBaseline = "middle";
+
+    if (title) {
+      ctx.font = titleFont;
+      ctx.textAlign = "left";
+      ctx.fillText(title, pad, pad + (titleSize * 1.3) / 2);
+    }
+
+    ctx.drawImage(canvas, pad, pad + titleHeight);
+
+    if (items.length) {
+      ctx.font = legendFont;
+      const radius = 5 * scale;
+      const itemGap = 16 * scale;
+      const widths = items.map(
+        (item) => radius * 2 + 6 * scale + ctx.measureText(item.label).width,
+      );
+      const total =
+        widths.reduce((sum, w) => sum + w, 0) + itemGap * (items.length - 1);
+      let x = (out.width - total) / 2;
+      const y = out.height - pad - (legendSize * 1.4) / 2;
+      items.forEach((item, index) => {
+        ctx.beginPath();
+        ctx.arc(x + radius, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = item.color;
+        ctx.fill();
+        ctx.fillStyle = text;
+        ctx.textAlign = "left";
+        ctx.fillText(item.label, x + radius * 2 + 6 * scale, y);
+        x += widths[index] + itemGap;
+      });
+    }
+
     return new Promise((resolve, reject) => {
       out.toBlob(
         (blob) => (blob ? resolve(blob) : reject(new Error("toBlob failed"))),
