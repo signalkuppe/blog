@@ -74,7 +74,8 @@ const thumbSizes =
               )}
               sizes={thumbSizes}
               quality={80}
-              loading={index === 0 ? "eager" : "lazy"}
+              loading={index < 4 ? "eager" : "lazy"}
+              fetchpriority={index === 0 ? "high" : undefined}
               class="photo"
             />
           </button>
