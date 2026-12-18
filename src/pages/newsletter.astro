@@ -1,0 +1,426 @@
+---
+/*
+  Mailchimp newsletter template: the latest post as an HTML email, in the
+  site's look ("carta" paper and brown ink in light, slate on near-black in
+  dark). Built to /newsletter/; open it after a deploy, copy the source
+  and paste it into Mailchimp ("Code your own" > "Paste in code").
+
+  Email rules, not the site's: tables and inline styles (Outlook, Gmail),
+  absolute URLs, JPEG instead of AVIF, no scripts. The light theme is the
+  inline default; dark comes from prefers-color-scheme (Apple Mail, iOS,
+  Outlook for Mac) and the [data-ogsc]/[data-ogsb] hooks of Outlook.com.
+  Gmail apps ignore the CSS and invert colors themselves, so the light
+  palette is kept plain enough to survive that.
+  The *|...|* strings are Mailchimp merge tags, filled in at send time.
+*/
+import { getImage } from "astro:assets";
+import { getCollection } from "astro:content";
+import {
+  siteTitle,
+  siteSlogan,
+  prodSiteUrl,
+  newsletterUrl,
+  categories,
+} from "../constants";
+
+const posts = await getCollection("posts");
+posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const post = posts[0];
+
+const postUrl = `${prodSiteUrl}/${post.id}/`;
+const category = categories.find((c) => c.title === post.data.category[0]);
+
+const cover = await getImage({
+  src: post.data.cover.src,
+  width: 1200,
+  format: "jpg",
+  quality: 75,
+});
+const coverUrl = new URL(cover.src, prodSiteUrl).href;
+const coverHeight = Math.round(
+  (600 * post.data.cover.src.height) / post.data.cover.src.width,
+);
+
+const date = post.data.date.toLocaleDateString("it-IT", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
+// the opening paragraph of the story: the MDX body up to the first heading
+// or component, with **bold** kept and the rest of the markdown dropped
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const intro = (post.body ?? "")
+  .split(/\n\s*\n/)
+  .map((block) => block.trim())
+  .filter((block) => block && !/^(import |export |<|#|!\[|\{)/.test(block))
+  .slice(0, 1)
+  .map((block) =>
+    escapeHtml(block.replace(/\s*\n\s*/g, " "))
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/[*_](\S.*?)[*_]/g, "$1"),
+  )[0];
+
+const stats = [
+  post.data.distance && { label: "Distanza", value: `${post.data.distance} km` },
+  post.data.elevationGain && {
+    label: "Dislivello",
+    value: `${post.data.elevationGain} m`,
+  },
+  post.data.maximumAltitude && {
+    label: "Quota max",
+    value: `${post.data.maximumAltitude} m`,
+  },
+].filter(Boolean) as { label: string; value: string }[];
+
+const font = "'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace";
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="it" xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="x-apple-disable-message-reformatting" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>*|MC:SUBJECT|*</title>
+    <!-- web font where the client allows it (Apple Mail, iOS); the rest
+         falls back to the system monospace -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;800&display=swap"
+      rel="stylesheet"
+    />
+    <style is:inline>
+      :root {
+        color-scheme: light dark;
+        supported-color-schemes: light dark;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100% !important;
+        -webkit-text-size-adjust: 100%;
+      }
+      img {
+        border: 0;
+        outline: none;
+        text-decoration: none;
+        display: block;
+      }
+      a:hover {
+        color: #a03a0d !important;
+      }
+      @media screen and (max-width: 620px) {
+        .container {
+          width: 100% !important;
+        }
+        .px {
+          padding-left: 20px !important;
+          padding-right: 20px !important;
+        }
+        .cover {
+          width: 100% !important;
+          height: auto !important;
+        }
+        .title {
+          font-size: 24px !important;
+        }
+      }
+
+      /* dark: the site's dark palette */
+      @media (prefers-color-scheme: dark) {
+        .bg {
+          background-color: #1e1e1e !important;
+        }
+        .text {
+          color: #cbd5e1 !important;
+        }
+        .subtle {
+          color: #959ea8 !important;
+        }
+        .button {
+          background-color: #2c2c2c !important;
+          border-color: #cbd5e1 !important;
+          box-shadow: 3px 3px 0 #cbd5e1 !important;
+        }
+        .footer-bg {
+          background-color: #232323 !important;
+        }
+        a:hover {
+          color: #959ea8 !important;
+        }
+      }
+      [data-ogsc] .text {
+        color: #cbd5e1 !important;
+      }
+      [data-ogsc] .subtle {
+        color: #959ea8 !important;
+      }
+      [data-ogsb] .bg {
+        background-color: #1e1e1e !important;
+      }
+      [data-ogsb] .button {
+        background-color: #2c2c2c !important;
+      }
+      [data-ogsb] .footer-bg {
+        background-color: #232323 !important;
+      }
+    </style>
+  </head>
+  <body class="bg" style="margin: 0; padding: 0; background-color: #f3ecdc;">
+    <!-- inbox preview line, hidden in the message -->
+    <div
+      style="display: none; max-height: 0; overflow: hidden; mso-hide: all;"
+    >
+      {post.data.title} - {post.data.description}
+    </div>
+
+    <table
+      role="presentation"
+      class="bg"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      style="background-color: #f3ecdc;"
+    >
+      <tr>
+        <td align="center" style="padding: 0;">
+          <table
+            role="presentation"
+            class="container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style={`width: 600px; max-width: 600px; font-family: ${font};`}
+          >
+            <!-- header: site name + "view in browser" -->
+            <tr>
+              <td class="px" style="padding: 32px 40px 0 40px;">
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                >
+                  <tr>
+                    <td valign="middle">
+                      <a
+                        href={prodSiteUrl}
+                        class="text"
+                        style={`font-family: ${font}; font-size: 20px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; text-decoration: none; color: #2b2118;`}
+                        >{siteTitle}</a
+                      >
+                    </td>
+                    <td align="right" valign="middle">
+                      <a
+                        href="*|ARCHIVE|*"
+                        class="subtle"
+                        style={`font-family: ${font}; font-size: 12px; color: #6b5d4f; text-decoration: underline;`}
+                        >Apri nel browser</a
+                      >
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- the post -->
+            <tr>
+              <td class="px" style="padding: 48px 40px 0 40px;">
+                <p
+                  class="subtle"
+                  style={`margin: 0 0 8px 0; font-family: ${font}; font-size: 13px; line-height: 1.5; color: #6b5d4f;`}
+                >
+                  Nuova uscita{category && ` · ${category.title}`}
+                </p>
+                <p
+                  class="text"
+                  style={`margin: 0 0 12px 0; font-family: ${font}; font-size: 14px; font-weight: 800; line-height: 1.5; color: #2b2118;`}
+                >
+                  {date}
+                </p>
+                <h1
+                  class="title"
+                  style={`margin: 0 0 16px 0; font-family: ${font}; font-size: 28px; font-weight: 800; line-height: 1.3;`}
+                >
+                  <a
+                    href={postUrl}
+                    class="text"
+                    style="color: #2b2118; text-decoration: none;"
+                    >{post.data.title}</a
+                  >
+                </h1>
+                <p
+                  class="subtle"
+                  style={`margin: 0 0 32px 0; font-family: ${font}; font-size: 16px; line-height: 1.7; color: #6b5d4f;`}
+                >
+                  {post.data.description}
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td class="px" style="padding: 0 40px;">
+                <a href={postUrl}>
+                  <img
+                    src={coverUrl}
+                    alt={post.data.cover.alt}
+                    width="520"
+                    height={Math.round((coverHeight * 520) / 600)}
+                    class="cover"
+                    style="width: 520px; max-width: 100%; height: auto; display: block;"
+                  />
+                </a>
+              </td>
+            </tr>
+            {
+              intro && (
+                <tr>
+                  <td class="px" style="padding: 32px 40px 0 40px;">
+                    <p
+                      class="text"
+                      style={`margin: 0; font-family: ${font}; font-size: 15px; line-height: 1.85; color: #2b2118;`}
+                      set:html={intro}
+                    />
+                  </td>
+                </tr>
+              )
+            }
+            {
+              stats.length > 0 && (
+                <tr>
+                  <td class="px" style="padding: 32px 40px 0 40px;">
+                    <table
+                      role="presentation"
+                      width="100%"
+                      cellpadding="0"
+                      cellspacing="0"
+                      border="0"
+                    >
+                      <tr>
+                        {stats.map((s) => (
+                          <td
+                                                        valign="top"
+                            width={`${Math.floor(100 / stats.length)}%`}
+                            style="padding: 0;"
+                          >
+                            <span
+                              class="subtle"
+                              style={`display: block; font-family: ${font}; font-size: 12px; line-height: 1.5; color: #6b5d4f;`}
+                            >
+                              {s.label}
+                            </span>
+                            <span
+                              class="text"
+                              style={`display: block; font-family: ${font}; font-size: 16px; font-weight: 800; line-height: 1.5; color: #2b2118;`}
+                            >
+                              {s.value}
+                            </span>
+                          </td>
+                        ))}
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              )
+            }
+            <!-- call to action, styled like the site's buttons -->
+            <tr>
+              <td class="px" style="padding: 32px 40px 56px 40px;">
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                >
+                  <tr>
+                    <td
+                      class="button"
+                      style="background-color: #e8dfca; border: 1px solid #2b2118; box-shadow: 3px 3px 0 #2b2118;"
+                    >
+                      <a
+                        href={postUrl}
+                        class="text"
+                        style={`display: inline-block; padding: 12px 24px; font-family: ${font}; font-size: 14px; font-weight: 800; line-height: 1.5; color: #2b2118; text-decoration: none;`}
+                        >Leggi il racconto &rarr;</a
+                      >
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+
+      <!-- footer band, as on the site -->
+      <tr>
+        <td
+          align="center"
+          class="footer-bg"
+          style="background-color: #dccfb3; padding: 0;"
+        >
+          <table
+            role="presentation"
+            class="container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style={`width: 600px; max-width: 600px; font-family: ${font};`}
+          >
+            <tr>
+              <td class="px" style="padding: 32px 40px 40px 40px;">
+                <p
+                  class="text"
+                  style={`margin: 0 0 4px 0; font-family: ${font}; font-size: 14px; font-weight: 800; text-transform: uppercase; color: #2b2118;`}
+                >
+                  {siteTitle}
+                </p>
+                <p
+                  class="text"
+                  style={`margin: 0 0 20px 0; font-family: ${font}; font-size: 13px; line-height: 1.6; color: #2b2118;`}
+                >
+                  {siteSlogan}
+                </p>
+                <p
+                  class="text"
+                  style={`margin: 0 0 20px 0; font-family: ${font}; font-size: 12px; line-height: 1.7; color: #2b2118;`}
+                >
+                  Ricevi questa email perché sei iscritto alla newsletter di
+                  {siteTitle}.<br />
+                  <a
+                    href="*|UPDATE_PROFILE|*"
+                    class="text"
+                    style="color: #2b2118; text-decoration: underline;"
+                    >Aggiorna le preferenze</a
+                  >
+                  &nbsp;·&nbsp;
+                  <a
+                    href="*|UNSUB|*"
+                    class="text"
+                    style="color: #2b2118; text-decoration: underline;"
+                    >Cancella l'iscrizione</a
+                  >
+                </p>
+                <p
+                  class="text"
+                  style={`margin: 0; font-family: ${font}; font-size: 11px; line-height: 1.6; color: #2b2118;`}
+                >
+                  © {year} Matteo Leoni<br />*|LIST:ADDRESSLINE|*
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

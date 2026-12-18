@@ -2,6 +2,25 @@ import { defineConfig, fontProviders, svgoOptimizer } from "astro/config";
 import netlify from "@astrojs/netlify";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
+import { readFile, writeFile } from "node:fs/promises";
+
+// The Mailchimp template (src/pages/newsletter.astro) is pasted into
+// emails, where scripts are stripped or flagged: drop the ones Astro injects
+// into every page (prefetch)
+const newsletterNoScripts = {
+  name: "newsletter-no-scripts",
+  hooks: {
+    "astro:build:done": async ({ dir }) => {
+      const file = new URL("newsletter/index.html", dir);
+      const html = await readFile(file, "utf8").catch(() => null);
+      if (html === null) return;
+      await writeFile(
+        file,
+        html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, ""),
+      );
+    },
+  },
+};
 
 // https://astro.build/config
 export default defineConfig({
@@ -19,11 +38,14 @@ export default defineConfig({
     imageCDN: false,
   }), // https://docs.astro.build/en/guides/deploy/netlify/#image-cdn
   integrations: [
+    newsletterNoScripts,
     mdx(),
     sitemap({
       // SSR pages are excluded automatically; meteo is worth indexing
       // no trailing slash: must match the page's canonical and header links
       customPages: ["https://www.signalkuppe.com/meteo-concenedo"],
+      // the Mailchimp newsletter template is not a page for visitors
+      filter: (page) => !page.endsWith("/newsletter/"),
     }),
   ],
   build: {
